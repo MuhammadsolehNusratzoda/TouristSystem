@@ -180,7 +180,7 @@ export default function PassengerTransportSearchPage() {
                   <div>
                     <h3 className="text-base font-bold text-white group-hover:text-sky-400 transition-colors flex items-center gap-1.5">
                       <span>{p.fullName}</span>
-                      {p.isFullyVerified && <ShieldCheck className="h-4 w-4 text-sky-400 shrink-0" title="Verified Provider" />}
+                      {p.isFullyVerified && <ShieldCheck className="h-4 w-4 text-sky-400 shrink-0" aria-label="Verified Provider" />}
                     </h3>
                     <div className="text-xs text-slate-400 font-medium">{p.companyName} • {p.currentCity}</div>
                     <div className="flex items-center space-x-1 mt-1 text-xs">
