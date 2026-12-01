@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using Microsoft.EntityFrameworkCore;
 using TouristSystem.Application;
 using TouristSystem.Application.Interfaces;
 using TouristSystem.Infrastructure;
@@ -85,10 +86,11 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// Seed initial database records
+// Apply migrations and seed initial database records
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<TouristSystem.Infrastructure.Data.ApplicationDbContext>();
+    context.Database.Migrate(); // ← Нав: автоматик migrations apply мекунад
     TouristSystem.Infrastructure.Data.Seed.DatabaseSeeder.Seed(context);
     TouristSystem.Infrastructure.Data.Seed.DatabaseSeeder.BackfillBookingPartners(context);
 }
@@ -99,6 +101,14 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+// ✅ Swagger дар Production ҳам кор кунад (барои тест кардани шиносон)
+app.UseSwagger();
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "TouristSystem API v1");
+    c.RoutePrefix = "swagger";
+});
 
 // Global Exception Handler Middleware
 app.UseMiddleware<ExceptionHandlingMiddleware>();
