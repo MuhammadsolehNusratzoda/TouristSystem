@@ -292,6 +292,7 @@ public static partial class DatabaseSeeder
                 }
             };
             places.AddRange(GetExtraPlaces());
+            foreach (var place in places) place.EntryFee = SeedMoney.FromUsd(place.EntryFee);
             context.Places.AddRange(places);
         }
 
@@ -374,6 +375,7 @@ public static partial class DatabaseSeeder
                 }
             };
             hotels.AddRange(GetExtraHotels(hotelOwnerId));
+            foreach (var hotel in hotels) hotel.PricePerNight = SeedMoney.FromUsd(hotel.PricePerNight);
             context.Hotels.AddRange(hotels);
         }
 
@@ -495,6 +497,7 @@ public static partial class DatabaseSeeder
                     CreatedAt = DateTime.UtcNow
                 }
             };
+            foreach (var guide in guides) guide.PricePerDay = SeedMoney.FromUsd(guide.PricePerDay);
             context.Guides.AddRange(guides);
         }
 
@@ -555,6 +558,7 @@ public static partial class DatabaseSeeder
                     CreatedAt = DateTime.UtcNow
                 }
             };
+            foreach (var transport in transports) transport.PricePerSeat = SeedMoney.FromUsd(transport.PricePerSeat);
             context.Transports.AddRange(transports);
         }
 

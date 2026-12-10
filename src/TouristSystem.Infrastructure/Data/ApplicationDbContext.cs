@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,13 +16,16 @@ namespace TouristSystem.Infrastructure.Data;
 public class ApplicationDbContext : DbContext
 {
     private readonly ICurrentUserService _currentUserService;
+    private readonly IPartnerFinanceCache? _financeCache;
 
     public ApplicationDbContext(
         DbContextOptions<ApplicationDbContext> options,
-        ICurrentUserService currentUserService)
+        ICurrentUserService currentUserService,
+        IPartnerFinanceCache? financeCache = null)
         : base(options)
     {
         _currentUserService = currentUserService;
+        _financeCache = financeCache;
     }
 
     public DbSet<User> Users => Set<User>();
@@ -81,6 +85,41 @@ public class ApplicationDbContext : DbContext
             }
         }
 
-        return await base.SaveChangesAsync(cancellationToken);
+        // Partners whose finance reports change because of this save (bookings, expenses, capacity)
+        var affectedPartners = _financeCache == null ? null : CollectAffectedPartners();
+
+        var result = await base.SaveChangesAsync(cancellationToken);
+
+        if (affectedPartners != null)
+        {
+            foreach (var partnerId in affectedPartners)
+            {
+                _financeCache!.Invalidate(partnerId);
+            }
+        }
+
+        return result;
+    }
+
+    private HashSet<Guid> CollectAffectedPartners()
+    {
+        var ids = new HashSet<Guid>();
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)) continue;
+
+            switch (entry.Entity)
+            {
+                case Booking booking: ids.Add(booking.PartnerId); break;
+                case PartnerExpense expense: ids.Add(expense.PartnerId); break;
+                case Hotel hotel: ids.Add(hotel.OwnerId); break;
+                case Transport transport: ids.Add(transport.OwnerId); break;
+                case Restaurant restaurant: ids.Add(restaurant.OwnerId); break;
+                case Guide guide: ids.Add(guide.UserId); break;
+            }
+        }
+
+        ids.Remove(Guid.Empty);
+        return ids;
     }
 }

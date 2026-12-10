@@ -20,3 +20,6 @@ src/TouristSystem.WebApi/Logs/
 # ---- Personal helper files ----
 scratch_pdf/
 Project_TZ_txt/
+
+# ---- Private uploads (expense receipts) ----
+src/TouristSystem.WebApi/App_Data/

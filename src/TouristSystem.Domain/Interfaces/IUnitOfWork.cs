@@ -20,6 +20,7 @@ public interface IUnitOfWork : IDisposable
     IGuideRepository Guides { get; }
     IBookingRepository Bookings { get; }
     IBookingStatusHistoryRepository BookingStatusHistories { get; }
+    IPartnerExpenseRepository PartnerExpenses { get; }
     IReviewRepository Reviews { get; }
     IFavoriteRepository Favorites { get; }
     INotificationRepository Notifications { get; }

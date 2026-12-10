@@ -9,6 +9,8 @@ using TouristSystem.Domain.Interfaces;
 using TouristSystem.Infrastructure.Authentication;
 using TouristSystem.Infrastructure.Data;
 using TouristSystem.Infrastructure.Repositories;
+using TouristSystem.Infrastructure.Services;
+using TouristSystem.Application.Features.Partner.Finance;
 
 namespace TouristSystem.Infrastructure;
 
@@ -35,6 +37,12 @@ public static class DependencyInjection
 
         // Repositories & Unit of Work
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        // Partner Portal finance: settings, 5-minute report cache, private receipt storage
+        services.Configure<FinanceOptions>(configuration.GetSection(FinanceOptions.SectionName));
+        services.AddMemoryCache();
+        services.AddSingleton<IPartnerFinanceCache, PartnerFinanceCache>();
+        services.AddSingleton<IReceiptStorage, LocalReceiptStorage>();
 
         var jwtOptions = jwtSection.Get<JwtOptions>();
         var key = Encoding.UTF8.GetBytes(jwtOptions?.SecretKey ?? "DefaultSecretKeyPlaceholderThatIsVeryLongAndSecure");

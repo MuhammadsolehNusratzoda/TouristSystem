@@ -29,6 +29,9 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 // Background job: expires stale Pending bookings, completes finished ones
 builder.Services.AddHostedService<BookingLifecycleService>();
+
+// Background job: creates monthly copies of recurring partner expenses (rent, salaries ...)
+builder.Services.AddHostedService<RecurringExpenseService>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddControllers();

@@ -42,6 +42,17 @@ public interface IBookingRepository : IGenericRepository<Booking>
 
     Task<int> CountPartnerChangedToAsync(Guid partnerId, BookingStatus status, DateTime sinceUtc, CancellationToken cancellationToken = default);
 
+    // ---------- Partner Portal: finance ----------
+
+    /// <summary>
+    /// Bookings of the partner that touch the UTC window [fromUtc, toUtc): the stay/trip overlaps it,
+    /// or it was created or completed inside it. Read-only (no tracking), traveler included.
+    /// </summary>
+    Task<IReadOnlyList<Booking>> GetPartnerFinanceWindowAsync(Guid partnerId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken = default);
+
+    /// <summary>Totals of open bookings: Pending value and Confirmed bookings that start after nowUtc.</summary>
+    Task<(decimal PendingValue, decimal ExpectedRevenue)> GetPartnerOpenTotalsAsync(Guid partnerId, DateTime nowUtc, CancellationToken cancellationToken = default);
+
     // ---------- Lifecycle (background service) ----------
 
     Task<IReadOnlyList<Booking>> GetPendingCreatedBeforeAsync(DateTime cutoffUtc, CancellationToken cancellationToken = default);

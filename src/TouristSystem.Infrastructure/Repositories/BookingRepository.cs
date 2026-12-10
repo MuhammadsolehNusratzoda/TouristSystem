@@ -158,6 +158,33 @@ public class BookingRepository : GenericRepository<Booking>, IBookingRepository
         };
     }
 
+    // ---------- Partner Portal: finance ----------
+
+    public async Task<IReadOnlyList<Booking>> GetPartnerFinanceWindowAsync(Guid partnerId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken = default)
+    {
+        return await DbSet
+            .AsNoTracking()
+            .Include(b => b.User)
+            .Where(b => b.PartnerId == partnerId
+                        && ((b.StartDate < toUtc && b.EndDate >= fromUtc)
+                            || (b.CreatedAt >= fromUtc && b.CreatedAt < toUtc)
+                            || (b.CompletedAt >= fromUtc && b.CompletedAt < toUtc)))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<(decimal PendingValue, decimal ExpectedRevenue)> GetPartnerOpenTotalsAsync(Guid partnerId, DateTime nowUtc, CancellationToken cancellationToken = default)
+    {
+        var pending = await DbSet
+            .Where(b => b.PartnerId == partnerId && b.Status == BookingStatus.Pending)
+            .SumAsync(b => (decimal?)b.TotalPrice, cancellationToken) ?? 0m;
+
+        var expected = await DbSet
+            .Where(b => b.PartnerId == partnerId && b.Status == BookingStatus.Confirmed && b.StartDate > nowUtc)
+            .SumAsync(b => (decimal?)b.TotalPrice, cancellationToken) ?? 0m;
+
+        return (pending, expected);
+    }
+
     // ---------- Lifecycle (background service) ----------
 
     public async Task<IReadOnlyList<Booking>> GetPendingCreatedBeforeAsync(DateTime cutoffUtc, CancellationToken cancellationToken = default)
