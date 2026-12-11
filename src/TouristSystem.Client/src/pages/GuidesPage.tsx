@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import ErrorState from '../components/common/ErrorState';
 import { useTranslation } from '../hooks/useTranslation';
+import LocalizedText from '../components/common/LocalizedText';
 import type { IGuide } from '../types';
 import { Search, MapPin, Star, Eye, Filter, Sparkles, Languages } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -67,28 +68,28 @@ export default function GuidesPage() {
         {/* Filters Panel */}
         <div className="bg-slate-900/40 border border-slate-900/60 p-6 rounded-3xl backdrop-blur-xl shadow-xl space-y-6 mb-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="relative text-left">
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-3">{t('guides.guideName', 'Guide Name')}</label>
+            <div className="relative text-start">
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-3">{t('guides.guideName', 'Guide Name')}</label>
               <div className="relative">
-                <Search className="absolute left-4 top-3.5 h-4 w-4 text-slate-500" />
+                <Search className="absolute start-4 top-3.5 h-4 w-4 text-slate-500" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-11 pr-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl ps-11 pe-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
                   placeholder={t('guides.guideSearch')}
                 />
               </div>
             </div>
 
-            <div className="relative text-left">
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-3">{t('guides.city', 'City')}</label>
+            <div className="relative text-start">
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-3">{t('guides.city', 'City')}</label>
               <div className="relative">
-                <MapPin className="absolute left-4 top-3.5 h-4 w-4 text-slate-500" />
+                <MapPin className="absolute start-4 top-3.5 h-4 w-4 text-slate-500" />
                 <select
                   value={cityFilter}
                   onChange={(e) => setCityFilter(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-11 pr-4 py-3.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl ps-11 pe-4 py-3.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
                 >
                   <option value="">{t('common.allCities')}</option>
                   {popularCities.map((c) => (
@@ -98,14 +99,14 @@ export default function GuidesPage() {
               </div>
             </div>
 
-            <div className="relative text-left">
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-3">{t('guides.spokenLanguage', 'Spoken Language')}</label>
+            <div className="relative text-start">
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-3">{t('guides.spokenLanguage', 'Spoken Language')}</label>
               <div className="relative">
-                <Languages className="absolute left-4 top-3.5 h-4 w-4 text-slate-500" />
+                <Languages className="absolute start-4 top-3.5 h-4 w-4 text-slate-500" />
                 <select
                   value={langFilter}
                   onChange={(e) => setLangFilter(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-11 pr-4 py-3.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl ps-11 pe-4 py-3.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
                 >
                   <option value="">{t('guides.allLanguages', 'All Languages')}</option>
                   {guideLanguages.map((l) => (
@@ -177,13 +178,13 @@ export default function GuidesPage() {
                       }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
-                    <div className="absolute top-4 right-4 bg-slate-950/70 border border-slate-800 text-amber-400 px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1 backdrop-blur-md">
+                    <div className="absolute top-4 end-4 bg-slate-950/70 border border-slate-800 text-amber-400 px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1 backdrop-blur-md">
                       <Star className="h-3.5 w-3.5 fill-current" />
                       <span>{guide.ratingAverage.toFixed(1)}</span>
                     </div>
                   </div>
 
-                  <div className="p-6 flex-grow flex flex-col justify-between space-y-4 text-left">
+                  <div className="p-6 flex-grow flex flex-col justify-between space-y-4 text-start">
                     <div>
                       <div className="flex items-center text-xs text-slate-400 space-x-1 mb-2">
                         <MapPin className="h-3.5 w-3.5 text-blue-500 shrink-0" />
@@ -200,7 +201,7 @@ export default function GuidesPage() {
                         ))}
                       </div>
                       <p className="text-sm text-slate-400 font-light leading-relaxed line-clamp-3">
-                        {getLocalized(guide, 'bio')}
+                        <LocalizedText value={guide} field="bio" />
                       </p>
                     </div>
 

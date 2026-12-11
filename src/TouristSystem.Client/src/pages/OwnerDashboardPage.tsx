@@ -46,7 +46,7 @@ export default function OwnerDashboardPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow bg-slate-950 text-slate-100 transition-colors">
       {/* Title */}
-      <div className="md:flex md:items-center md:justify-between mb-12 text-left">
+      <div className="md:flex md:items-center md:justify-between mb-12 text-start">
         <div className="flex-grow">
           <h2 className="text-3xl font-extrabold text-white tracking-tight">{t('navbar.ownerDashboard')}</h2>
           <p className="mt-1 text-sm text-slate-400 font-light">{t('bookings.ownerSubtitle', 'Confirm pending tourist room/seat allocations.')}</p>
@@ -68,7 +68,7 @@ export default function OwnerDashboardPage() {
       ) : (
         <>
           {/* Summary */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8 text-left">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8 text-start">
             <div className="bg-slate-900/40 border border-slate-900/60 p-6 rounded-3xl backdrop-blur-xl shadow-xl flex items-center space-x-4">
               <div className="bg-yellow-500/10 p-3.5 rounded-2xl border border-yellow-500/20">
                 <Clock className="h-6 w-6 text-yellow-500 animate-pulse" />
@@ -93,19 +93,19 @@ export default function OwnerDashboardPage() {
           </div>
 
           {/* Table */}
-          <div className="bg-slate-900/40 border border-slate-900/60 rounded-3xl shadow-xl p-6 text-left">
+          <div className="bg-slate-900/40 border border-slate-900/60 rounded-3xl shadow-xl p-6 text-start">
             <h3 className="text-lg font-bold text-white mb-6">{t('bookings.reservationLog', 'Reservation Log')}</h3>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-800 text-sm">
                 <thead>
-                  <tr className="text-left text-xs font-semibold text-slate-400 uppercase bg-slate-950/40">
-                    <th className="px-4 py-3 rounded-l-xl">{t('bookings.refItem', 'Reference Item')}</th>
+                  <tr className="text-start text-xs font-semibold text-slate-400 uppercase bg-slate-950/40">
+                    <th className="px-4 py-3 rounded-s-xl">{t('bookings.refItem', 'Reference Item')}</th>
                     <th className="px-4 py-3">{t('bookings.customer', 'Customer')}</th>
                     <th className="px-4 py-3">{t('common.dateRange', 'Dates')}</th>
                     <th className="px-4 py-3">{t('bookings.details', 'Details')}</th>
                     <th className="px-4 py-3">{t('bookings.totalCost', 'Total Cost')}</th>
                     <th className="px-4 py-3">{t('bookings.status', 'Status')}</th>
-                    <th className="px-4 py-3 text-right rounded-r-xl">{t('bookings.actions', 'Actions')}</th>
+                    <th className="px-4 py-3 text-end rounded-e-xl">{t('bookings.actions', 'Actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 text-slate-300">
@@ -130,7 +130,7 @@ export default function OwnerDashboardPage() {
                         </td>
                         <td className="px-4 py-4">
                           <span className="flex items-center text-xs">
-                            <Calendar className="h-3.5 w-3.5 mr-1.5 text-slate-550" />
+                            <Calendar className="h-3.5 w-3.5 me-1.5 text-slate-550" />
                             <span>
                               {formatDate(book.startDate)} - {formatDate(book.endDate)}
                             </span>
@@ -153,7 +153,7 @@ export default function OwnerDashboardPage() {
                             {t(`bookings.statusBadge.${book.status}`, book.status)}
                           </span>
                         </td>
-                        <td className="px-4 py-4 text-right">
+                        <td className="px-4 py-4 text-end">
                           {book.status === 'Pending' && (
                             <button
                               onClick={() => handleConfirm(book.id)}

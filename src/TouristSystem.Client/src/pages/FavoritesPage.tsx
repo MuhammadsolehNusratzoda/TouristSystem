@@ -51,7 +51,7 @@ export default function FavoritesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow bg-slate-950 text-slate-100 transition-colors">
-      <div className="mb-12 text-left">
+      <div className="mb-12 text-start">
         <h2 className="text-3xl font-extrabold text-white tracking-tight">{t('navbar.favorites')}</h2>
         <p className="mt-1 text-sm text-slate-400 font-light">{t('favorites.subtitle', 'Keep track of all your saved destinations, hotels, and dining spots.')}</p>
       </div>
@@ -69,7 +69,7 @@ export default function FavoritesPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {favorites.map((fav) => (
-            <div key={fav.id} className="bg-slate-900/40 border border-slate-900/60 rounded-[24px] overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-1.5 transition-all flex flex-col justify-between hover:border-slate-800 text-left">
+            <div key={fav.id} className="bg-slate-900/40 border border-slate-900/60 rounded-[24px] overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-1.5 transition-all flex flex-col justify-between hover:border-slate-800 text-start">
               <div>
                 <div className="relative h-48 w-full bg-slate-950">
                   <img
@@ -78,7 +78,7 @@ export default function FavoritesPage() {
                     className="h-full w-full object-cover"
                     onError={(e) => { (e.target as HTMLImageElement).src = imagePlaceholder; }}
                   />
-                  <div className="absolute top-3 left-3 bg-blue-600/90 border border-blue-500/30 text-white text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-md">
+                  <div className="absolute top-3 start-3 bg-blue-600/90 border border-blue-500/30 text-white text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-md">
                     {t(`bookings.types.${fav.favoriteType}`, fav.favoriteType)}
                   </div>
                 </div>

@@ -70,7 +70,7 @@ export default function AdminDashboardPage() {
         date: d,
         dayLabel: d.getDate().toString(),
         bookings: count,
-        label: d.toLocaleDateString(lang === 'ru' ? 'ru' : 'en', { month: 'short', day: 'numeric' })
+        label: formatDate(d, { month: 'short', day: 'numeric' })
       });
     }
 
@@ -311,7 +311,7 @@ export default function AdminDashboardPage() {
                         textAnchor="middle" 
                         className="text-[10px] font-bold fill-slate-400 dark:fill-slate-500 font-sans"
                       >
-                        {pt.dayLabel === '1' ? '1st' : pt.dayLabel === '30' ? '30th' : `${pt.dayLabel}th`}
+                        {formatNumber(Number(pt.dayLabel))}
                       </text>
                     );
                   })}
@@ -365,7 +365,7 @@ export default function AdminDashboardPage() {
                               {pt.label}
                             </text>
                             <text x={tooltipX + 12} y={tooltipY + 38} className="text-xs font-extrabold fill-white font-sans">
-                              Bookings: {pt.bookings}
+                              {t('admin.chartBookings', { count: pt.bookings })}
                             </text>
                           </>
                         );
@@ -382,18 +382,18 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Ad Promo Banner (Expand Your Reach) */}
-            <div className="bg-gradient-to-br from-[#0c1c36] to-[#122e5a] text-white rounded-2xl p-6 shadow-md flex flex-col justify-between text-left relative overflow-hidden">
+            <div className="bg-gradient-to-br from-[#0c1c36] to-[#122e5a] text-white rounded-2xl p-6 shadow-md flex flex-col justify-between text-start relative overflow-hidden">
               {/* background design assets */}
-              <div className="absolute right-0 top-0 translate-x-12 -translate-y-8 h-48 w-48 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
-              <div className="absolute left-0 bottom-0 -translate-x-10 translate-y-12 h-32 w-32 bg-sky-500/10 rounded-full blur-xl pointer-events-none" />
+              <div className="absolute end-0 top-0 translate-x-12 -translate-y-8 h-48 w-48 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute start-0 bottom-0 -translate-x-10 translate-y-12 h-32 w-32 bg-sky-500/10 rounded-full blur-xl pointer-events-none" />
 
               <div className="space-y-4">
                 <div className="bg-white/10 p-2.5 rounded-xl border border-white/10 inline-block">
                   <Sparkles className="h-5 w-5 text-amber-300 animate-pulse" />
                 </div>
-                <h3 className="text-lg font-extrabold tracking-tight">Expand Your Reach</h3>
+                <h3 className="text-lg font-extrabold tracking-tight">{t('admin.promoTitle')}</h3>
                 <p className="text-xs text-slate-300 font-sans leading-relaxed">
-                  Add new high-altitude trekking routes to attract premium adventurers this season. Set up guides and verify partners today.
+                  {t('admin.promoText')}
                 </p>
               </div>
 
@@ -401,8 +401,8 @@ export default function AdminDashboardPage() {
                 to="/admin/places"
                 className="w-full flex items-center justify-center space-x-2 bg-[#fbe7c6] hover:bg-[#fad8a0] text-[#784f18] px-4 py-3 rounded-xl text-xs font-bold tracking-wide transition-all shadow-md active:scale-95 mt-8"
               >
-                <span>Explore Opportunities</span>
-                <ArrowUpRight className="h-4 w-4" />
+                <span>{t('admin.promoCta')}</span>
+                <ArrowUpRight className="rtl:-scale-x-100 h-4 w-4" />
               </Link>
             </div>
 
@@ -419,7 +419,7 @@ export default function AdminDashboardPage() {
                 </h3>
                 <Link to="/admin/audit-logs" className="text-xs font-bold text-blue-500 hover:text-blue-400 flex items-center space-x-1 transition-colors">
                   <span>{t('admin.viewAll', 'View All')}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
+                  <ArrowUpRight className="rtl:-scale-x-100 h-3.5 w-3.5" />
                 </Link>
               </div>
 
@@ -427,12 +427,12 @@ export default function AdminDashboardPage() {
                 <div className="inline-block min-w-full align-middle px-6">
                   <table className="min-w-full divide-y divide-slate-100 dark:divide-slate-800/60 text-sm">
                     <thead>
-                      <tr className="text-left text-[10px] font-extrabold text-slate-400 uppercase bg-slate-50/40 dark:bg-slate-900/10">
-                        <th className="py-3.5 px-4 rounded-l-xl">{t('admin.traveler', 'Traveler')}</th>
+                      <tr className="text-start text-[10px] font-extrabold text-slate-400 uppercase bg-slate-50/40 dark:bg-slate-900/10">
+                        <th className="py-3.5 px-4 rounded-s-xl">{t('admin.traveler', 'Traveler')}</th>
                         <th className="py-3.5 px-4">{t('admin.destination', 'Destination')}</th>
                         <th className="py-3.5 px-4">{t('admin.dateRange', 'Date')}</th>
                         <th className="py-3.5 px-4">{t('admin.priceColumn', 'Cost')}</th>
-                        <th className="py-3.5 px-4 rounded-r-xl">{t('admin.status', 'Status')}</th>
+                        <th className="py-3.5 px-4 rounded-e-xl">{t('admin.status', 'Status')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800/40 text-slate-650 dark:text-slate-300">
@@ -452,16 +452,16 @@ export default function AdminDashboardPage() {
                                 <div className={`h-9 w-9 rounded-full ${getAvatarBg(book.userName)} font-bold text-xs flex items-center justify-center shadow-inner`}>
                                   {getInitials(book.userName)}
                                 </div>
-                                <div className="text-left">
+                                <div className="text-start">
                                   <span className="block text-sm font-bold leading-tight">{book.userName}</span>
-                                  <span className="block text-[11px] font-normal text-slate-400 font-sans mt-0.5">{book.userEmail || 'tourist@travel.tj'}</span>
+                                  <span className="block text-[11px] font-normal text-slate-400 font-sans mt-0.5">{book.userEmail || '—'}</span>
                                 </div>
                               </div>
                             </td>
 
                             {/* Destination / Ref item */}
                             <td className="py-4 px-4">
-                              <div className="text-left">
+                              <div className="text-start">
                                 <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200">{book.referenceName}</span>
                                 <span className="inline-block text-[9px] font-bold text-blue-500 uppercase tracking-widest bg-blue-500/10 px-2 py-0.5 rounded-md mt-1">
                                   {t(`bookings.types.${book.bookingType}`, book.bookingType)}
@@ -518,12 +518,12 @@ export default function AdminDashboardPage() {
                 <div className="inline-block min-w-full align-middle px-6">
                   <table className="min-w-full divide-y divide-slate-100 dark:divide-slate-800/60 text-sm">
                     <thead>
-                      <tr className="text-left text-[10px] font-extrabold text-slate-400 uppercase bg-slate-50/40 dark:bg-slate-900/10">
-                        <th className="py-3.5 px-4 rounded-l-xl">{t('admin.userHeader', 'User')}</th>
+                      <tr className="text-start text-[10px] font-extrabold text-slate-400 uppercase bg-slate-50/40 dark:bg-slate-900/10">
+                        <th className="py-3.5 px-4 rounded-s-xl">{t('admin.userHeader', 'User')}</th>
                         <th className="py-3.5 px-4">{t('admin.ratingHeader', 'Rating')}</th>
                         <th className="py-3.5 px-4">{t('admin.targetModuleHeader', 'Target Module')}</th>
                         <th className="py-3.5 px-4">{t('admin.commentHeader', 'Comment')}</th>
-                        <th className="py-3.5 px-4 rounded-r-xl text-right">{t('admin.postedHeader', 'Posted')}</th>
+                        <th className="py-3.5 px-4 rounded-e-xl text-end">{t('admin.postedHeader', 'Posted')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800/40 text-slate-650 dark:text-slate-350">
@@ -554,7 +554,7 @@ export default function AdminDashboardPage() {
                             <td className="py-4 px-4 max-w-xs truncate font-sans text-slate-500 dark:text-slate-400">
                               {rev.comment}
                             </td>
-                            <td className="py-4 px-4 text-right text-xs text-slate-400 font-sans">
+                            <td className="py-4 px-4 text-end text-xs text-slate-400 font-sans">
                               {formatDate(rev.createdAt, { month: 'short', day: 'numeric', year: 'numeric' })}
                             </td>
                           </tr>

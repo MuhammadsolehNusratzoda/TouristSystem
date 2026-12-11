@@ -1,10 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tajikistan Travel</title>
+    <script>
+      // Apply the saved language direction before the app renders, so Arabic does not flash left-to-right
+      try {
+        var saved = JSON.parse(localStorage.getItem('tourist-auth-storage') || '{}');
+        var lang = saved && saved.state && saved.state.lang;
+        var tags = { tj: 'tg', ru: 'ru', en: 'en', ar: 'ar' };
+        if (tags[lang]) {
+          document.documentElement.lang = tags[lang];
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

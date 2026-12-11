@@ -163,7 +163,7 @@ export default function OwnerServicesPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow grid grid-cols-1 lg:grid-cols-3 gap-8 bg-slate-950 text-slate-100">
       {/* Services List */}
-      <div className="lg:col-span-2 space-y-6 text-left">
+      <div className="lg:col-span-2 space-y-6 text-start">
         <h2 className="text-2xl font-extrabold text-white tracking-tight flex items-center space-x-2">
           {user.role === 'HotelOwner' && <Building className="h-6 w-6 text-blue-500" />}
           {user.role === 'RestaurantOwner' && <Utensils className="h-6 w-6 text-blue-500" />}
@@ -209,7 +209,7 @@ export default function OwnerServicesPage() {
 
       {/* Creation form */}
       <div>
-        <div className="bg-slate-900/40 border border-slate-900/60 p-6 rounded-3xl shadow-xl sticky top-24 text-left backdrop-blur-xl">
+        <div className="bg-slate-900/40 border border-slate-900/60 p-6 rounded-3xl shadow-xl sticky top-24 text-start backdrop-blur-xl">
           <h3 className="text-xl font-bold text-white mb-6 flex items-center space-x-2 pb-3 border-b border-slate-800/60">
             <Plus className="h-5 w-5 text-blue-500" />
             <span>{t('bookings.addListing', 'Add New Listing')}</span>
@@ -224,7 +224,7 @@ export default function OwnerServicesPage() {
 
           <form onSubmit={handleCreate} className="space-y-4 text-xs font-semibold text-slate-400">
             <div>
-              <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('bookings.serviceName', 'Service Name')}</label>
+              <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('bookings.serviceName', 'Service Name')}</label>
               <input
                 type="text"
                 value={name}
@@ -235,7 +235,7 @@ export default function OwnerServicesPage() {
             </div>
 
             <div>
-              <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('transports.city', 'City')}</label>
+              <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('transports.city', 'City')}</label>
               <input
                 type="text"
                 value={city}
@@ -246,7 +246,7 @@ export default function OwnerServicesPage() {
             </div>
 
             <div>
-              <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('bookings.addressStreet', 'Address / Street')}</label>
+              <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('bookings.addressStreet', 'Address / Street')}</label>
               <input
                 type="text"
                 value={address}
@@ -257,7 +257,7 @@ export default function OwnerServicesPage() {
             </div>
 
             <div>
-              <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('bookings.imageUrl', 'Image URL')}</label>
+              <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('bookings.imageUrl', 'Image URL')}</label>
               <input
                 type="url"
                 value={imageUrl}
@@ -268,7 +268,7 @@ export default function OwnerServicesPage() {
             </div>
 
             <div>
-              <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('common.description', 'Description')}</label>
+              <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('common.description', 'Description')}</label>
               <textarea
                 rows={3}
                 value={description}
@@ -283,7 +283,7 @@ export default function OwnerServicesPage() {
               <>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('hotels.starsFilter', 'Stars')}</label>
+                    <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('hotels.starsFilter', 'Stars')}</label>
                     <input
                       type="number"
                       min={1}
@@ -294,7 +294,7 @@ export default function OwnerServicesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('hotels.pricePerNight', 'Price / Night')}</label>
+                    <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('hotels.pricePerNight', 'Price / Night')}</label>
                     <input
                       type="number"
                       value={pricePerNight}
@@ -304,7 +304,7 @@ export default function OwnerServicesPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('bookings.roomsCount', 'Rooms Count')}</label>
+                  <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('bookings.roomsCount', 'Rooms Count')}</label>
                   <input
                     type="number"
                     value={availableRooms}
@@ -313,7 +313,7 @@ export default function OwnerServicesPage() {
                   />
                 </div>
                 <div>
-                  <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('hotels.amenities', 'Amenities')}</label>
+                  <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('hotels.amenities', 'Amenities')}</label>
                   <input
                     type="text"
                     value={amenities}
@@ -328,7 +328,7 @@ export default function OwnerServicesPage() {
             {user.role === 'RestaurantOwner' && (
               <>
                 <div>
-                  <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('restaurants.cuisine', 'Cuisine Type')}</label>
+                  <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('restaurants.cuisine', 'Cuisine Type')}</label>
                   <input
                     type="text"
                     value={cuisineType}
@@ -338,7 +338,7 @@ export default function OwnerServicesPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('restaurants.priceRange', 'Price Range')}</label>
+                    <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('restaurants.priceRange', 'Price Range')}</label>
                     <input
                       type="text"
                       value={priceRange}
@@ -347,7 +347,7 @@ export default function OwnerServicesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('restaurants.workingHours', 'Hours')}</label>
+                    <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('restaurants.workingHours', 'Hours')}</label>
                     <input
                       type="text"
                       value={workingHours}
@@ -363,21 +363,21 @@ export default function OwnerServicesPage() {
             {user.role === 'TransportOwner' && (
               <>
                 <div>
-                  <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('transports.type', 'Type')}</label>
+                  <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('transports.type', 'Type')}</label>
                   <select
                     value={transportType}
                     onChange={(e) => setTransportType(e.target.value)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-2xl p-3 font-normal text-sm text-slate-100 focus:outline-none focus:border-blue-500 cursor-pointer"
                   >
-                    <option value="Bus">Bus</option>
-                    <option value="Taxi">Taxi</option>
-                    <option value="Train">Train</option>
-                    <option value="Van">Van</option>
+                    <option value="Bus">{t('transports.types.Bus')}</option>
+                    <option value="Taxi">{t('transports.types.Taxi')}</option>
+                    <option value="Train">{t('transports.types.Train')}</option>
+                    <option value="Van">{t('transports.types.Van')}</option>
                   </select>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('transports.originCity', 'Origin City')}</label>
+                    <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('transports.originCity', 'Origin City')}</label>
                     <input
                       type="text"
                       value={originCity}
@@ -387,7 +387,7 @@ export default function OwnerServicesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('transports.destinationCity', 'Dest City')}</label>
+                    <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('transports.destinationCity', 'Dest City')}</label>
                     <input
                       type="text"
                       value={destinationCity}
@@ -399,7 +399,7 @@ export default function OwnerServicesPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('transports.departure', 'Dep Time')}</label>
+                    <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('transports.departure', 'Dep Time')}</label>
                     <input
                       type="datetime-local"
                       value={departureTime}
@@ -409,7 +409,7 @@ export default function OwnerServicesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('transports.arrival', 'Arr Time')}</label>
+                    <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('transports.arrival', 'Arr Time')}</label>
                     <input
                       type="datetime-local"
                       value={arrivalTime}
@@ -421,7 +421,7 @@ export default function OwnerServicesPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('transports.pricePerSeat', 'Price / Seat')}</label>
+                    <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('transports.pricePerSeat', 'Price / Seat')}</label>
                     <input
                       type="number"
                       value={pricePerSeat}
@@ -430,7 +430,7 @@ export default function OwnerServicesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('transports.totalSeats', 'Total Seats')}</label>
+                    <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('transports.totalSeats', 'Total Seats')}</label>
                     <input
                       type="number"
                       value={totalSeats}
@@ -441,7 +441,7 @@ export default function OwnerServicesPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('transports.vehicleNo', 'Vehicle No')}</label>
+                    <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('transports.vehicleNo', 'Vehicle No')}</label>
                     <input
                       type="text"
                       value={vehicleNumber}
@@ -451,7 +451,7 @@ export default function OwnerServicesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block mb-1.5 ml-2 uppercase tracking-wider">{t('footer.contact', 'Phone')}</label>
+                    <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('footer.contact', 'Phone')}</label>
                     <input
                       type="text"
                       value={contactPhone}

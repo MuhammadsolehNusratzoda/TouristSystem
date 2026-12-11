@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { api, API_ORIGIN } from '../services/api';
+import { getApiErrorMessage } from '../services/apiErrors';
+import { useTranslation } from '../hooks/useTranslation';
 import type { IProviderApplicationDossier } from '../types';
 import {
   ShieldCheck, CheckCircle2, XCircle, AlertTriangle, Eye, Search, Filter,
@@ -7,6 +9,7 @@ import {
 } from 'lucide-react';
 
 export default function AdminProviderApplicationsPage() {
+  const { t, tc, formatDate } = useTranslation();
   const [applications, setApplications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
@@ -53,7 +56,7 @@ export default function AdminProviderApplicationsPage() {
       setSelectedDossier(null);
       fetchApplications();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Approval failed.');
+      alert(getApiErrorMessage(err, t('providerApps.approvalFailed')));
     }
   };
 
@@ -65,7 +68,7 @@ export default function AdminProviderApplicationsPage() {
       setSelectedDossier(null);
       fetchApplications();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Rejection failed.');
+      alert(getApiErrorMessage(err, t('providerApps.rejectionFailed')));
     }
   };
 
@@ -76,7 +79,7 @@ export default function AdminProviderApplicationsPage() {
       setSelectedDossier(null);
       fetchApplications();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Suspension failed.');
+      alert(getApiErrorMessage(err, t('providerApps.suspensionFailed')));
     }
   };
 
@@ -99,25 +102,25 @@ export default function AdminProviderApplicationsPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-slate-100 flex-grow w-full text-left">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-slate-100 flex-grow w-full text-start">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-white">Passenger Transport Applications</h1>
-          <p className="text-slate-400 text-sm font-light">Review, verify documents, and approve passenger transport providers.</p>
+          <h1 className="text-3xl font-extrabold text-white">{t('providerApps.title')}</h1>
+          <p className="text-slate-400 text-sm font-light">{t('providerApps.subtitle')}</p>
         </div>
 
         {/* Search & Filters */}
         <div className="flex gap-3 w-full md:w-auto">
           <div className="relative flex-1 md:w-64">
-            <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
+            <Search className="absolute start-3.5 top-3 h-4 w-4 text-slate-500" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && fetchApplications()}
-              placeholder="Search driver, vehicle..."
-              className="w-full bg-slate-900 border border-slate-800 rounded-2xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500"
+              placeholder={t('providerApps.searchPlaceholder')}
+              className="w-full bg-slate-900 border border-slate-800 rounded-2xl ps-10 pe-4 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500"
             />
           </div>
 
@@ -126,11 +129,11 @@ export default function AdminProviderApplicationsPage() {
             onChange={e => setStatusFilter(e.target.value)}
             className="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500 cursor-pointer"
           >
-            <option value="">All Statuses</option>
-            <option value="PendingReview">Pending Review</option>
-            <option value="Approved">Approved</option>
-            <option value="Rejected">Rejected</option>
-            <option value="Suspended">Suspended</option>
+            <option value="">{t('providerApps.allStatuses')}</option>
+            <option value="PendingReview">{t('providerApps.status.PendingReview')}</option>
+            <option value="Approved">{t('providerApps.status.Approved')}</option>
+            <option value="Rejected">{t('providerApps.status.Rejected')}</option>
+            <option value="Suspended">{t('providerApps.status.Suspended')}</option>
           </select>
         </div>
       </div>
@@ -138,23 +141,23 @@ export default function AdminProviderApplicationsPage() {
       {/* Applications Data Table */}
       <div className="bg-slate-900/60 border border-slate-800/80 rounded-3xl overflow-hidden backdrop-blur-xl shadow-2xl">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left text-slate-300">
+          <table className="w-full text-xs text-start text-slate-300">
             <thead className="bg-slate-950/80 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
               <tr>
-                <th className="px-6 py-4">Driver Name</th>
-                <th className="px-6 py-4">City</th>
-                <th className="px-6 py-4">Company</th>
-                <th className="px-6 py-4">Vehicle</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4">Verification Badge</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+                <th className="px-6 py-4">{t('providerApps.col.driver')}</th>
+                <th className="px-6 py-4">{t('providerApps.col.city')}</th>
+                <th className="px-6 py-4">{t('providerApps.col.company')}</th>
+                <th className="px-6 py-4">{t('providerApps.col.vehicle')}</th>
+                <th className="px-6 py-4">{t('providerApps.col.status')}</th>
+                <th className="px-6 py-4">{t('providerApps.col.badge')}</th>
+                <th className="px-6 py-4 text-end">{t('providerApps.col.actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
               {loading ? (
-                <tr><td colSpan={7} className="text-center py-10 text-slate-500">Loading provider applications...</td></tr>
+                <tr><td colSpan={7} className="text-center py-10 text-slate-500">{t('providerApps.loading')}</td></tr>
               ) : applications.length === 0 ? (
-                <tr><td colSpan={7} className="text-center py-10 text-slate-500">No applications found matching criteria.</td></tr>
+                <tr><td colSpan={7} className="text-center py-10 text-slate-500">{t('providerApps.empty')}</td></tr>
               ) : (
                 applications.map(app => (
                   <tr key={app.id} className="hover:bg-slate-800/40 transition-colors">
@@ -162,7 +165,7 @@ export default function AdminProviderApplicationsPage() {
                       <div>{app.fullName}</div>
                       <div className="text-[11px] text-slate-500 font-normal">{app.phone}</div>
                     </td>
-                    <td className="px-6 py-4">{app.currentCity}</td>
+                    <td className="px-6 py-4">{tc(app.currentCity)}</td>
                     <td className="px-6 py-4">{app.companyName}</td>
                     <td className="px-6 py-4">
                       <div>{app.vehicleInfo}</div>
@@ -175,24 +178,24 @@ export default function AdminProviderApplicationsPage() {
                         app.applicationStatus === 'Rejected' ? 'bg-red-500/10 text-red-400 border border-red-500/30' :
                         'bg-slate-800 text-slate-400'
                       }`}>
-                        {app.applicationStatus}
+                        {t(`providerApps.status.${app.applicationStatus}`, app.applicationStatus)}
                       </span>
                     </td>
                     <td className="px-6 py-4">
                       {app.isFullyVerified ? (
                         <span className="inline-flex items-center gap-1 text-sky-400 font-bold text-[11px]">
-                          <ShieldCheck className="h-4 w-4" /> ✔ Verified Provider
+                          <ShieldCheck className="h-4 w-4" /> {t('providerApps.verified')}
                         </span>
                       ) : (
-                        <span className="text-slate-500 text-[11px]">Incomplete</span>
+                        <span className="text-slate-500 text-[11px]">{t('providerApps.incomplete')}</span>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-6 py-4 text-end">
                       <button
                         onClick={() => viewDossier(app.id)}
                         className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition-all inline-flex items-center gap-1"
                       >
-                        <Eye className="h-3.5 w-3.5" /> Dossier
+                        <Eye className="h-3.5 w-3.5" /> {t('providerApps.dossier')}
                       </button>
                     </td>
                   </tr>
@@ -206,11 +209,11 @@ export default function AdminProviderApplicationsPage() {
       {/* Dossier Side Panel / Modal */}
       {selectedDossier && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex justify-end overflow-y-auto">
-          <div className="w-full max-w-3xl bg-slate-900 border-l border-slate-800 p-6 sm:p-8 min-h-screen overflow-y-auto space-y-6">
+          <div className="w-full max-w-3xl bg-slate-900 border-s border-slate-800 p-6 sm:p-8 min-h-screen overflow-y-auto space-y-6">
             <div className="flex justify-between items-center border-b border-slate-800 pb-4">
               <h2 className="text-xl font-bold text-white flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5 text-blue-400" />
-                <span>Driver Dossier: {selectedDossier.fullName}</span>
+                <span>{t('providerApps.dossierTitle')} {selectedDossier.fullName}</span>
               </h2>
               <button onClick={() => setSelectedDossier(null)} className="p-2 bg-slate-800 hover:bg-slate-700 rounded-full text-slate-400 hover:text-white">
                 <X className="h-5 w-5" />
@@ -219,14 +222,14 @@ export default function AdminProviderApplicationsPage() {
 
             {/* Verification Checklist Drawer */}
             <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-3">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">5-Point Verification Audit Checklist</h3>
+              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('providerApps.checklistTitle')}</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {[
-                  { key: 'identity', label: 'Identity Verified', val: selectedDossier.isIdentityVerified },
-                  { key: 'license', label: 'License Verified', val: selectedDossier.isLicenseVerified },
-                  { key: 'vehicle', label: 'Vehicle Verified', val: selectedDossier.isVehicleVerified },
-                  { key: 'insurance', label: 'Insurance Verified', val: selectedDossier.isInsuranceVerified },
-                  { key: 'company', label: 'Company Verified', val: selectedDossier.isCompanyVerified }
+                  { key: 'identity', label: t('providerApps.check.identity'), val: selectedDossier.isIdentityVerified },
+                  { key: 'license', label: t('providerApps.check.license'), val: selectedDossier.isLicenseVerified },
+                  { key: 'vehicle', label: t('providerApps.check.vehicle'), val: selectedDossier.isVehicleVerified },
+                  { key: 'insurance', label: t('providerApps.check.insurance'), val: selectedDossier.isInsuranceVerified },
+                  { key: 'company', label: t('providerApps.check.company'), val: selectedDossier.isCompanyVerified }
                 ].map(item => (
                   <label key={item.key} className="flex items-center space-x-2 bg-slate-900 p-2.5 rounded-xl border border-slate-800 cursor-pointer">
                     <input
@@ -243,31 +246,31 @@ export default function AdminProviderApplicationsPage() {
 
             {/* Personal Details & License */}
             <div className="grid grid-cols-2 gap-4 bg-slate-950 p-5 rounded-2xl border border-slate-800 text-xs">
-              <div><span className="text-slate-500">Full Name:</span> <span className="font-bold text-white ml-1">{selectedDossier.fullName}</span></div>
-              <div><span className="text-slate-500">Age:</span> <span className="font-bold text-white ml-1">{selectedDossier.age} yrs</span></div>
-              <div><span className="text-slate-500">Phone:</span> <span className="font-bold text-white ml-1">{selectedDossier.phone}</span></div>
-              <div><span className="text-slate-500">City:</span> <span className="font-bold text-white ml-1">{selectedDossier.currentCity}</span></div>
-              <div><span className="text-slate-500">License No:</span> <span className="font-bold text-white ml-1">{selectedDossier.licenseNumber}</span></div>
-              <div><span className="text-slate-500">Exp Date:</span> <span className="font-bold text-white ml-1">{selectedDossier.licenseExpirationDate?.split('T')[0]}</span></div>
+              <div><span className="text-slate-500">{t('providerApps.fullName')}</span> <span className="font-bold text-white ms-1">{selectedDossier.fullName}</span></div>
+              <div><span className="text-slate-500">{t('providerApps.age')}</span> <span className="font-bold text-white ms-1">{selectedDossier.age} {t('providerApps.yrs')}</span></div>
+              <div><span className="text-slate-500">{t('providerApps.phone')}</span> <span className="font-bold text-white ms-1">{selectedDossier.phone}</span></div>
+              <div><span className="text-slate-500">{t('providerApps.city')}</span> <span className="font-bold text-white ms-1">{tc(selectedDossier.currentCity)}</span></div>
+              <div><span className="text-slate-500">{t('providerApps.licenseNo')}</span> <span className="font-bold text-white ms-1">{selectedDossier.licenseNumber}</span></div>
+              <div><span className="text-slate-500">{t('providerApps.expDate')}</span> <span className="font-bold text-white ms-1">{formatDate(selectedDossier.licenseExpirationDate)}</span></div>
             </div>
 
             {/* Documents Preview */}
             <div className="space-y-3">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Submitted Vehicle & License Documents</h3>
+              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('providerApps.documents')}</h3>
               <div className="grid grid-cols-2 gap-3">
                 {selectedDossier.licenseFrontPhotoUrl && (
                   <div className="bg-slate-950 p-3 rounded-2xl border border-slate-800">
-                    <div className="text-[10px] text-slate-400 mb-1">Front License Photo</div>
+                    <div className="text-[10px] text-slate-400 mb-1">{t('providerApps.licenseFront')}</div>
                     <a href={`${API_ORIGIN}${selectedDossier.licenseFrontPhotoUrl}`} target="_blank" rel="noreferrer">
-                      <img src={`${API_ORIGIN}${selectedDossier.licenseFrontPhotoUrl}`} alt="License Front" className="w-full h-32 object-cover rounded-xl border border-slate-700" />
+                      <img src={`${API_ORIGIN}${selectedDossier.licenseFrontPhotoUrl}`} alt={t('providerApps.licenseFrontAlt')} className="w-full h-32 object-cover rounded-xl border border-slate-700" />
                     </a>
                   </div>
                 )}
                 {selectedDossier.vehicle?.registrationCertificateUrl && (
                   <div className="bg-slate-950 p-3 rounded-2xl border border-slate-800">
-                    <div className="text-[10px] text-slate-400 mb-1">Registration Certificate</div>
+                    <div className="text-[10px] text-slate-400 mb-1">{t('providerApps.regCert')}</div>
                     <a href={`${API_ORIGIN}${selectedDossier.vehicle.registrationCertificateUrl}`} target="_blank" rel="noreferrer">
-                      <img src={`${API_ORIGIN}${selectedDossier.vehicle.registrationCertificateUrl}`} alt="Reg Cert" className="w-full h-32 object-cover rounded-xl border border-slate-700" />
+                      <img src={`${API_ORIGIN}${selectedDossier.vehicle.registrationCertificateUrl}`} alt={t('providerApps.regCertAlt')} className="w-full h-32 object-cover rounded-xl border border-slate-700" />
                     </a>
                   </div>
                 )}
@@ -276,11 +279,11 @@ export default function AdminProviderApplicationsPage() {
 
             {/* Admin Internal Notes */}
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Admin Internal Notes</label>
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerApps.notes')}</label>
               <textarea
                 value={adminNotes}
                 onChange={e => setAdminNotes(e.target.value)}
-                placeholder="Enter internal audit remarks..."
+                placeholder={t('providerApps.notesPlaceholder')}
                 className="w-full bg-slate-950 border border-slate-800 rounded-2xl p-3 text-xs text-white focus:outline-none focus:border-blue-500 h-20"
               />
             </div>
@@ -291,21 +294,21 @@ export default function AdminProviderApplicationsPage() {
                 onClick={handleApprove}
                 className="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs transition-all shadow-lg"
               >
-                Approve & Escalated Role
+                {t('providerApps.approve')}
               </button>
 
               <button
                 onClick={() => setRejectionModalOpen(true)}
                 className="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-2xl text-xs transition-all shadow-lg"
               >
-                Reject Application
+                {t('providerApps.reject')}
               </button>
 
               <button
                 onClick={handleSuspend}
                 className="py-3 px-4 bg-amber-600/20 hover:bg-amber-600/30 text-amber-400 font-bold rounded-2xl text-xs border border-amber-600/40"
               >
-                Suspend
+                {t('providerApps.suspend')}
               </button>
             </div>
 
@@ -317,16 +320,16 @@ export default function AdminProviderApplicationsPage() {
       {rejectionModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-md w-full space-y-4">
-            <h3 className="text-lg font-bold text-white">Rejection Reason Mandatory</h3>
+            <h3 className="text-lg font-bold text-white">{t('providerApps.reasonRequired')}</h3>
             <textarea
               value={rejectionReason}
               onChange={e => setRejectionReason(e.target.value)}
-              placeholder="Provide clear reason why the application was rejected..."
+              placeholder={t('providerApps.reasonPlaceholder')}
               className="w-full bg-slate-950 border border-slate-800 rounded-2xl p-3 text-xs text-white h-24"
             />
             <div className="flex justify-end gap-3">
-              <button onClick={() => setRejectionModalOpen(false)} className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs">Cancel</button>
-              <button onClick={handleReject} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Confirm Rejection</button>
+              <button onClick={() => setRejectionModalOpen(false)} className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs">{t('providerApps.cancel')}</button>
+              <button onClick={handleReject} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">{t('providerApps.confirmReject')}</button>
             </div>
           </div>
         </div>

@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { api } from '../services/api';
+import { getApiErrorMessage } from '../services/apiErrors';
 import type { IRestaurant, IReview } from '../types';
 import { useAuthStore } from '../app/store';
 import { useTranslation } from '../hooks/useTranslation';
+import LocalizedText from '../components/common/LocalizedText';
 import { MapPin, Star, Heart, Clock, Loader2, MessageSquare, Plus, DollarSign, Utensils, Sparkles } from 'lucide-react';
 
 export default function RestaurantDetailPage() {
@@ -89,7 +91,7 @@ export default function RestaurantDetailPage() {
       setRating(5);
       fetchDetails();
     } catch (err: any) {
-      setSubmitError(err.response?.data?.message || t('toasts.error'));
+      setSubmitError(getApiErrorMessage(err, t('toasts.error')));
     } finally {
       setSubmitting(false);
     }
@@ -127,8 +129,8 @@ export default function RestaurantDetailPage() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent" />
           
-          <div className="absolute bottom-8 left-8 right-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 text-white z-10">
-            <div className="space-y-3 text-left">
+          <div className="absolute bottom-8 start-8 end-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 text-white z-10">
+            <div className="space-y-3 text-start">
               <div className="inline-flex items-center space-x-1.5 text-xs bg-white/10 border border-white/20 backdrop-blur-md px-3 py-1.5 rounded-full uppercase tracking-wider font-semibold">
                 <MapPin className="h-3.5 w-3.5 text-sky-400" />
                 <span>{t(restaurant.city)}</span>
@@ -155,7 +157,7 @@ export default function RestaurantDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           <div className="lg:col-span-2 space-y-10">
             {/* About / Description card */}
-            <div className="bg-slate-900/40 border border-slate-900/60 p-8 rounded-3xl backdrop-blur-xl shadow-xl space-y-6 text-left">
+            <div className="bg-slate-900/40 border border-slate-900/60 p-8 rounded-3xl backdrop-blur-xl shadow-xl space-y-6 text-start">
               <h2 className="text-2xl font-extrabold text-white flex items-center space-x-2">
                 <Sparkles className="h-5 w-5 text-blue-500" />
                 <span>{t('restaurants.aboutRestaurant')}</span>
@@ -166,7 +168,7 @@ export default function RestaurantDetailPage() {
                   <Utensils className="h-5 w-5 text-blue-500 shrink-0" />
                   <div>
                     <span className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t('restaurants.cuisine')}</span>
-                    <span className="font-semibold text-white">{restaurant.cuisineType}</span>
+                    <span className="font-semibold text-white">{restaurant.cuisineType?.split(',').map((c) => t(c.trim())).join(', ')}</span>
                   </div>
                 </div>
 
@@ -174,7 +176,7 @@ export default function RestaurantDetailPage() {
                   <DollarSign className="h-5 w-5 text-green-500 shrink-0" />
                   <div>
                     <span className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t('restaurants.priceRange')}</span>
-                    <span className="font-semibold text-white">{restaurant.priceRange}</span>
+                    <span className="font-semibold text-white">{t(`restaurants.priceRanges.${restaurant.priceRange}`, restaurant.priceRange)}</span>
                   </div>
                 </div>
 
@@ -189,7 +191,7 @@ export default function RestaurantDetailPage() {
 
               <div className="space-y-4 pt-4 border-t border-slate-800/40">
                 <p className="text-slate-300 leading-relaxed font-light whitespace-pre-line text-sm sm:text-base">
-                  {getLocalized(restaurant, 'description')}
+                  <LocalizedText value={restaurant} field="description" />
                 </p>
                 <div className="flex items-center text-xs text-slate-500 space-x-1.5 pt-2">
                   <MapPin className="h-4 w-4 text-blue-500" />
@@ -205,7 +207,7 @@ export default function RestaurantDetailPage() {
                 <span>{t('places.reviews')} ({formatNumber(reviews.length)})</span>
               </h2>
 
-              <div className="space-y-6 text-left">
+              <div className="space-y-6 text-start">
                 {reviews.length === 0 ? (
                   <p className="text-sm text-slate-500 font-light">{t('places.noReviews')}</p>
                 ) : (
@@ -248,7 +250,7 @@ export default function RestaurantDetailPage() {
               </h3>
 
               {user ? (
-                <form onSubmit={handleReviewSubmit} className="space-y-6 text-left">
+                <form onSubmit={handleReviewSubmit} className="space-y-6 text-start">
                   {submitError && (
                     <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-2xl text-xs">
                       {submitError}

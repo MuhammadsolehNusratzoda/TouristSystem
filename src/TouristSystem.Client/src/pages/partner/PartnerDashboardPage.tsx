@@ -11,7 +11,7 @@ import ActionDialog from '../../components/partner/ActionDialog';
 type PendingAction = { booking: IPartnerBooking; kind: 'confirm' | 'reject' } | null;
 
 export default function PartnerDashboardPage() {
-  const { t, formatDate, formatCurrency, formatNumber } = useTranslation();
+  const { t, tp, tc, formatDate, formatCurrency, formatNumber } = useTranslation();
   const user = useAuthStore((s) => s.user);
 
   const [summary, setSummary] = useState<IPartnerSummary | null>(null);
@@ -122,7 +122,7 @@ export default function PartnerDashboardPage() {
                 <h2 className="text-sm font-extrabold uppercase tracking-wider text-gray-500">{t('partner.pendingTitle', 'Awaiting your confirmation')}</h2>
                 <Link to="/partner/bookings" className="text-sm font-semibold text-blue-500 hover:text-blue-400 inline-flex items-center gap-1">
                   <span>{t('partner.viewAll', 'View all')}</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="rtl:-scale-x-100 h-4 w-4" />
                 </Link>
               </div>
               {pending.length === 0 ? (
@@ -134,7 +134,7 @@ export default function PartnerDashboardPage() {
                       <div className="min-w-0">
                         <p className="font-bold text-gray-800 dark:text-slate-100 truncate">{b.travelerName}</p>
                         <p className="text-xs text-gray-500 truncate">
-                          {b.listingName} · {formatDate(b.startDate)} → {formatDate(b.endDate)} · {b.guestsCount} {t('partner.guests', 'guests')} · {formatCurrency(b.totalPrice)}
+                          {tc(b.listingName)} · {formatDate(b.startDate)} – {formatDate(b.endDate)} · {tp('partner.guestCount', b.guestsCount)} · {formatCurrency(b.totalPrice)}
                         </p>
                       </div>
                       <div className="flex gap-2 shrink-0">
@@ -161,7 +161,7 @@ export default function PartnerDashboardPage() {
                   {summary.todayArrivals.map((a) => (
                     <li key={a.bookingId} className="p-3 rounded-xl bg-gray-50 dark:bg-slate-900/60 border border-gray-100 dark:border-slate-800">
                       <p className="font-bold text-gray-800 dark:text-slate-100">{a.travelerName}</p>
-                      <p className="text-xs text-gray-500">{a.listingName} · {a.guestsCount} {t('partner.guests', 'guests')}</p>
+                      <p className="text-xs text-gray-500">{tc(a.listingName)} · {tp('partner.guestCount', a.guestsCount)}</p>
                       {a.travelerPhone && <p className="text-xs text-blue-500 mt-1">{a.travelerPhone}</p>}
                     </li>
                   ))}
@@ -169,7 +169,7 @@ export default function PartnerDashboardPage() {
               )}
               <Link to="/partner/listings" className="mt-6 flex items-center justify-between p-3 rounded-xl border border-dashed border-gray-200 dark:border-slate-700 text-sm text-gray-500 hover:text-blue-500">
                 <span className="inline-flex items-center gap-2"><Store className="h-4 w-4" />{t('partner.myListingsCount', 'My listings')}: {summary.listingsCount}</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="rtl:-scale-x-100 h-4 w-4" />
               </Link>
             </section>
           </div>
@@ -181,7 +181,7 @@ export default function PartnerDashboardPage() {
       <ActionDialog
         open={action !== null}
         title={action?.kind === 'confirm' ? t('partner.confirmTitle', 'Confirm booking?') : t('partner.rejectTitle', 'Reject booking?')}
-        message={action ? `${action.booking.travelerName} · ${action.booking.listingName} · ${formatDate(action.booking.startDate)}` : ''}
+        message={action ? `${action.booking.travelerName} · ${tc(action.booking.listingName)} · ${formatDate(action.booking.startDate)}` : ''}
         confirmLabel={action?.kind === 'confirm' ? t('partner.actions.confirm', 'Confirm') : t('partner.actions.reject', 'Reject')}
         danger={action?.kind === 'reject'}
         withReason={action?.kind === 'reject'}

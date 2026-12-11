@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { api } from '../services/api';
+import { getApiErrorMessage } from '../services/apiErrors';
 import type { IPlace, IReview } from '../types';
 import { useAuthStore } from '../app/store';
 import { useTranslation } from '../hooks/useTranslation';
+import LocalizedText from '../components/common/LocalizedText';
 import { MapPin, Star, Heart, MessageSquare, Plus, Loader2, Sparkles, Navigation } from 'lucide-react';
 
 export default function PlaceDetailPage() {
@@ -89,7 +91,7 @@ export default function PlaceDetailPage() {
       setRating(5);
       fetchDetails(); // Reload to refresh score
     } catch (err: any) {
-      setSubmitError(err.response?.data?.message || t('toasts.error'));
+      setSubmitError(getApiErrorMessage(err, t('toasts.error')));
     } finally {
       setSubmitting(false);
     }
@@ -127,7 +129,7 @@ export default function PlaceDetailPage() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent" />
           
-          <div className="absolute bottom-8 left-8 right-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 text-white z-10">
+          <div className="absolute bottom-8 start-8 end-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 text-white z-10">
             <div className="space-y-3">
               <div className="inline-flex items-center space-x-1.5 text-xs bg-white/10 border border-white/20 backdrop-blur-md px-3 py-1.5 rounded-full uppercase tracking-wider font-semibold">
                 <MapPin className="h-3.5 w-3.5 text-sky-400" />
@@ -155,13 +157,13 @@ export default function PlaceDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           <div className="lg:col-span-2 space-y-10">
             {/* About / Description card */}
-            <div className="bg-slate-900/40 border border-slate-900/60 p-8 rounded-3xl backdrop-blur-xl shadow-xl space-y-6 text-left">
+            <div className="bg-slate-900/40 border border-slate-900/60 p-8 rounded-3xl backdrop-blur-xl shadow-xl space-y-6 text-start">
               <h2 className="text-2xl font-extrabold text-white flex items-center space-x-2">
                 <Sparkles className="h-5 w-5 text-blue-500" />
                 <span>{t('places.aboutLocation')}</span>
               </h2>
               <p className="text-slate-300 leading-relaxed font-light whitespace-pre-line text-sm sm:text-base">
-                {getLocalized(place, 'description')}
+                <LocalizedText value={place} field="description" />
               </p>
               
               {place.coordinates && (
@@ -180,7 +182,7 @@ export default function PlaceDetailPage() {
                 <span>{t('places.reviews')} ({formatNumber(reviews.length)})</span>
               </h2>
 
-              <div className="space-y-6 text-left">
+              <div className="space-y-6 text-start">
                 {reviews.length === 0 ? (
                   <p className="text-sm text-slate-500 font-light">{t('places.noReviews')}</p>
                 ) : (
@@ -223,7 +225,7 @@ export default function PlaceDetailPage() {
               </h3>
 
               {user ? (
-                <form onSubmit={handleReviewSubmit} className="space-y-6 text-left">
+                <form onSubmit={handleReviewSubmit} className="space-y-6 text-start">
                   {submitError && (
                     <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-2xl text-xs">
                       {submitError}

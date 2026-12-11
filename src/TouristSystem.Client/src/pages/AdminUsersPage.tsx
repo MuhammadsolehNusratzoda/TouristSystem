@@ -103,12 +103,10 @@ export default function AdminUsersPage() {
     showToast(t('admin.userCreatedSuccess', 'Account created successfully!'));
     
     // Trigger notification log
-    addNotification(
-      'New User Registered',
-      `${fullName.trim()} has been registered as a ${t(`roles.${role}`, role)} by Admin.`,
-      'Admin',
-      'registration'
-    );
+    addNotification('notifications.userRegistered.title', 'notifications.userRegistered.message', 'Admin', 'registration', {
+      name: fullName.trim(),
+      role
+    });
   };
 
   const handleDeleteUser = (id: string) => {
@@ -119,12 +117,10 @@ export default function AdminUsersPage() {
     
     if (deletedUser) {
       // Trigger notification log
-      addNotification(
-        'User Account Deleted',
-        `${deletedUser.fullName} (${t(`roles.${deletedUser.role}`, deletedUser.role)}) has been deleted by Admin.`,
-        'Admin',
-        'system'
-      );
+      addNotification('notifications.userDeleted.title', 'notifications.userDeleted.message', 'Admin', 'system', {
+        name: deletedUser.fullName,
+        role: deletedUser.role
+      });
     }
   };
 
@@ -133,7 +129,7 @@ export default function AdminUsersPage() {
       
       {/* Toast Notification Banner */}
       {toastMessage && (
-        <div className="fixed bottom-8 right-8 z-50 bg-slate-900 dark:bg-slate-800 text-white border border-slate-700/50 px-5 py-3 rounded-2xl shadow-2xl flex items-center space-x-2 animate-bounce">
+        <div className="fixed bottom-8 end-8 z-50 bg-slate-900 dark:bg-slate-800 text-white border border-slate-700/50 px-5 py-3 rounded-2xl shadow-2xl flex items-center space-x-2 animate-bounce">
           <CheckCircle className="h-5 w-5 text-emerald-500" />
           <span className="text-xs font-bold font-sans">{toastMessage}</span>
         </div>
@@ -159,16 +155,16 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Users Card Table */}
-      <div className="bg-white dark:bg-[#0d1627] border border-slate-100 dark:border-slate-800/40 rounded-2xl shadow-sm overflow-hidden text-left">
+      <div className="bg-white dark:bg-[#0d1627] border border-slate-100 dark:border-slate-800/40 rounded-2xl shadow-sm overflow-hidden text-start">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-100 dark:divide-slate-800/60 text-sm">
             <thead>
-              <tr className="text-left text-[10px] font-extrabold text-slate-400 uppercase bg-slate-50/40 dark:bg-slate-900/10">
-                <th className="px-6 py-4 rounded-l-xl">{t('admin.userNameHeader', 'User Name')}</th>
+              <tr className="text-start text-[10px] font-extrabold text-slate-400 uppercase bg-slate-50/40 dark:bg-slate-900/10">
+                <th className="px-6 py-4 rounded-s-xl">{t('admin.userNameHeader', 'User Name')}</th>
                 <th className="px-6 py-4">{t('admin.emailAddressHeader', 'Email Address')}</th>
                 <th className="px-6 py-4">{t('admin.roleHeader', 'Role')}</th>
                 <th className="px-6 py-4">{t('admin.statusHeader', 'Status')}</th>
-                <th className="px-6 py-4 text-right rounded-r-xl">{t('admin.actionsHeader', 'Actions')}</th>
+                <th className="px-6 py-4 text-end rounded-e-xl">{t('admin.actionsHeader', 'Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/40 text-slate-650 dark:text-slate-300">
@@ -181,7 +177,7 @@ export default function AdminUsersPage() {
                       <div className="bg-blue-50 dark:bg-blue-950/40 p-2 rounded-xl text-blue-600 dark:text-blue-400 border border-blue-100/20">
                         <User className="h-4 w-4" />
                       </div>
-                      <div className="text-left">
+                      <div className="text-start">
                         <span className="font-bold block leading-tight">{u.fullName}</span>
                         {u.phoneNumber && (
                           <span className="text-[10px] font-sans text-slate-400 block mt-0.5">{u.phoneNumber}</span>
@@ -214,7 +210,7 @@ export default function AdminUsersPage() {
                   </td>
 
                   {/* Actions cell */}
-                  <td className="px-6 py-4 text-right">
+                  <td className="px-6 py-4 text-end">
                     <div className="flex items-center justify-end space-x-2">
                       
                       {/* Suspend Toggle */}
@@ -257,7 +253,7 @@ export default function AdminUsersPage() {
             {/* Close button */}
             <button
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-650 dark:hover:text-white transition-colors cursor-pointer"
+              className="absolute top-4 end-4 text-slate-400 hover:text-slate-650 dark:hover:text-white transition-colors cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -267,54 +263,54 @@ export default function AdminUsersPage() {
               {t('admin.registerNewUser', 'Register System Account')}
             </h3>
             <p className="text-xs text-slate-450 dark:text-slate-500 mt-1 font-sans">
-              Create credentials for new hotel owners, restaurant owners, drivers, or administrators.
+              {t('admin.registerNewUserHint')}
             </p>
 
             {/* Error Message */}
             {formError && (
-              <div className="mt-4 bg-red-500/10 border border-red-500/20 text-red-650 dark:text-red-450 p-3 rounded-xl flex items-center space-x-2 text-xs text-left">
+              <div className="mt-4 bg-red-500/10 border border-red-500/20 text-red-650 dark:text-red-450 p-3 rounded-xl flex items-center space-x-2 text-xs text-start">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span className="font-sans">{formError}</span>
               </div>
             )}
 
             {/* Form */}
-            <form onSubmit={handleCreateUser} className="space-y-4 mt-6 text-left">
+            <form onSubmit={handleCreateUser} className="space-y-4 mt-6 text-start">
               
               {/* Full Name */}
               <div>
-                <label className="block text-[10px] font-extrabold text-slate-450 uppercase tracking-wider mb-1.5 ml-1">
-                  Full Name
+                <label className="block text-[10px] font-extrabold text-slate-450 uppercase tracking-wider mb-1.5 ms-1">
+                  {t('admin.form.fullName')}
                 </label>
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Alisher Saidov"
+                  placeholder={t('admin.form.fullNamePlaceholder')}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
                 />
               </div>
 
               {/* Email Address */}
               <div>
-                <label className="block text-[10px] font-extrabold text-slate-450 uppercase tracking-wider mb-1.5 ml-1">
-                  Email Address
+                <label className="block text-[10px] font-extrabold text-slate-450 uppercase tracking-wider mb-1.5 ms-1">
+                  {t('admin.form.email')}
                 </label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g. alisher@partner.tj"
+                  placeholder={t('admin.form.emailPlaceholder')}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
                 />
               </div>
 
               {/* Phone Number */}
               <div>
-                <label className="block text-[10px] font-extrabold text-slate-450 uppercase tracking-wider mb-1.5 ml-1">
-                  Phone Number
+                <label className="block text-[10px] font-extrabold text-slate-450 uppercase tracking-wider mb-1.5 ms-1">
+                  {t('admin.form.phone')}
                 </label>
                 <input
                   type="text"
@@ -328,35 +324,35 @@ export default function AdminUsersPage() {
 
               {/* Password */}
               <div>
-                <label className="block text-[10px] font-extrabold text-slate-450 uppercase tracking-wider mb-1.5 ml-1">
-                  Password
+                <label className="block text-[10px] font-extrabold text-slate-450 uppercase tracking-wider mb-1.5 ms-1">
+                  {t('admin.form.password')}
                 </label>
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimum 6 characters"
+                  placeholder={t('admin.form.passwordPlaceholder')}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
                 />
               </div>
 
               {/* Account Role Dropdown */}
               <div>
-                <label className="block text-[10px] font-extrabold text-slate-450 uppercase tracking-wider mb-1.5 ml-1">
-                  System Role
+                <label className="block text-[10px] font-extrabold text-slate-450 uppercase tracking-wider mb-1.5 ms-1">
+                  {t('admin.form.role')}
                 </label>
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-800 dark:text-white focus:outline-none focus:border-blue-500 transition-colors"
                 >
-                  <option value="HotelOwner">Hotel Owner</option>
-                  <option value="RestaurantOwner">Restaurant Owner</option>
-                  <option value="TransportOwner">Transport Owner (Taxi / Bus)</option>
-                  <option value="Guide">Local Guide</option>
-                  <option value="Admin">System Administrator</option>
-                  <option value="Tourist">Tourist</option>
+                  <option value="HotelOwner">{t('admin.form.roleHotelOwner')}</option>
+                  <option value="RestaurantOwner">{t('admin.form.roleRestaurantOwner')}</option>
+                  <option value="TransportOwner">{t('admin.form.roleTransportOwner')}</option>
+                  <option value="Guide">{t('admin.form.roleGuide')}</option>
+                  <option value="Admin">{t('admin.form.roleAdmin')}</option>
+                  <option value="Tourist">{t('admin.form.roleTourist')}</option>
                 </select>
               </div>
 
@@ -385,12 +381,12 @@ export default function AdminUsersPage() {
       {/* CONFIRM DELETE MODAL */}
       {deleteConfirmId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-[#0d1627] border border-slate-100 dark:border-slate-800 max-w-sm w-full rounded-2xl shadow-2xl p-6 relative text-left">
+          <div className="bg-white dark:bg-[#0d1627] border border-slate-100 dark:border-slate-800 max-w-sm w-full rounded-2xl shadow-2xl p-6 relative text-start">
             <h3 className="text-md font-extrabold text-slate-850 dark:text-white">
-              Delete User Account?
+              {t('admin.deleteUserTitle')}
             </h3>
             <p className="text-xs text-slate-450 dark:text-slate-500 mt-2 font-sans leading-relaxed">
-              Are you sure you want to permanently delete this user account? This action is irreversible and the user will lose all system access.
+              {t('admin.deleteUserText')}
             </p>
             <div className="flex items-center justify-end space-x-3 mt-6">
               <button
@@ -403,7 +399,7 @@ export default function AdminUsersPage() {
                 onClick={() => handleDeleteUser(deleteConfirmId)}
                 className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer"
               >
-                Delete Permanently
+                {t('admin.deletePermanently')}
               </button>
             </div>
           </div>

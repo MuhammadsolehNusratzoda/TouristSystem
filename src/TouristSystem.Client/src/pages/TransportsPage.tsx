@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../services/api';
+import { getApiErrorMessage } from '../services/apiErrors';
 import ErrorState from '../components/common/ErrorState';
 import type { ITransport } from '../types';
 import { useAuthStore } from '../app/store';
@@ -14,7 +15,7 @@ const popularCities = ['Dushanbe', 'Khujand', 'Panjakent', 'Hisor', 'Kulob', 'Bo
 export default function TransportsPage() {
   const { user } = useAuthStore();
   const navigate = useNavigate();
-  const { t, formatDate, formatCurrency, formatNumber } = useTranslation();
+  const { t, formatDate, formatCurrency, formatNumber, isRtl } = useTranslation();
 
   const [transports, setTransports] = useState<ITransport[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,7 +80,7 @@ export default function TransportsPage() {
       setSuccess(true);
       setTimeout(() => navigate('/my-bookings'), 2000);
     } catch (err: any) {
-      setError(err.response?.data?.message || t('transports.bookingError', 'Booking failed'));
+      setError(getApiErrorMessage(err, t('transports.bookingError', 'Booking failed')));
     } finally {
       setBookingLoading(false);
     }
@@ -106,14 +107,14 @@ export default function TransportsPage() {
         {/* Filter Panel */}
         <div className="bg-slate-900/40 border border-slate-900/60 p-6 rounded-3xl backdrop-blur-xl shadow-xl space-y-6 mb-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="relative text-left">
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-3">{t('transports.origin', 'Origin')}</label>
+            <div className="relative text-start">
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-3">{t('transports.origin', 'Origin')}</label>
               <div className="relative">
-                <MapPin className="absolute left-4 top-3.5 h-4 w-4 text-green-550 shrink-0" />
+                <MapPin className="absolute start-4 top-3.5 h-4 w-4 text-green-550 shrink-0" />
                 <select
                   value={origin}
                   onChange={(e) => setOrigin(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-11 pr-4 py-3.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl ps-11 pe-4 py-3.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
                 >
                   <option value="">{t('transports.origin')}</option>
                   {popularCities.map((c) => (
@@ -123,14 +124,14 @@ export default function TransportsPage() {
               </div>
             </div>
 
-            <div className="relative text-left">
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-3">{t('transports.destination', 'Destination')}</label>
+            <div className="relative text-start">
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-3">{t('transports.destination', 'Destination')}</label>
               <div className="relative">
-                <MapPin className="absolute left-4 top-3.5 h-4 w-4 text-red-500 shrink-0" />
+                <MapPin className="absolute start-4 top-3.5 h-4 w-4 text-red-500 shrink-0" />
                 <select
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-11 pr-4 py-3.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl ps-11 pe-4 py-3.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
                 >
                   <option value="">{t('transports.destination')}</option>
                   {popularCities.map((c) => (
@@ -162,8 +163,8 @@ export default function TransportsPage() {
               {t('transports.routeMap', 'Interactive Route Map')}
             </h3>
             {origin && destination && (
-              <span className="ml-auto text-xs bg-blue-500/10 border border-blue-500/30 text-sky-400 px-3.5 py-1 rounded-full font-semibold">
-                {t(origin)} → {t(destination)}
+              <span className="ms-auto text-xs bg-blue-500/10 border border-blue-500/30 text-sky-400 px-3.5 py-1 rounded-full font-semibold">
+                {t(origin)} {isRtl ? '←' : '→'} {t(destination)}
               </span>
             )}
           </div>
@@ -231,7 +232,7 @@ export default function TransportsPage() {
               {transports.map((trans) => (
                 <div
                   key={trans.id}
-                  className="group bg-slate-900 border border-slate-800/80 rounded-[24px] p-6 shadow-lg hover:-translate-y-1.5 transition-all duration-300 hover:border-slate-700/60 flex flex-col justify-between space-y-6 text-left"
+                  className="group bg-slate-900 border border-slate-800/80 rounded-[24px] p-6 shadow-lg hover:-translate-y-1.5 transition-all duration-300 hover:border-slate-700/60 flex flex-col justify-between space-y-6 text-start"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
@@ -244,7 +245,7 @@ export default function TransportsPage() {
 
                     <h3 className="text-xl font-extrabold text-white flex items-center space-x-3">
                       <span>{t(trans.originCity) || trans.originCity}</span>
-                      <ArrowRight className="h-5 w-5 text-blue-500 shrink-0" />
+                      <ArrowRight className="rtl:-scale-x-100 h-5 w-5 text-blue-500 shrink-0" />
                       <span>{t(trans.destinationCity) || trans.destinationCity}</span>
                     </h3>
 
@@ -265,11 +266,11 @@ export default function TransportsPage() {
 
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-400 gap-2 border-t border-slate-800/40 pt-4">
                       <span className="flex items-center">
-                        <Info className="h-4 w-4 text-blue-500 mr-1.5 shrink-0" />
+                        <Info className="h-4 w-4 text-blue-500 me-1.5 shrink-0" />
                         <span>{t('transports.availableSeats')}: <span className="font-bold text-white">{formatNumber(trans.availableSeats)}</span> / {formatNumber(trans.totalSeats)}</span>
                       </span>
                       <span className="flex items-center">
-                        <Phone className="h-4 w-4 text-blue-500 mr-1.5 shrink-0" />
+                        <Phone className="h-4 w-4 text-blue-500 me-1.5 shrink-0" />
                         <span>{t('footer.contact')}: <span className="font-bold text-white">{trans.contactPhone}</span></span>
                       </span>
                     </div>

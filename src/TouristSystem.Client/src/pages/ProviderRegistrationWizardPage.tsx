@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../app/store';
 import { api, API_ORIGIN } from '../services/api';
+import { getApiErrorMessage } from '../services/apiErrors';
 import { useTranslation } from '../hooks/useTranslation';
 import type { ISaveProviderDraft, ITransportCompany, IProviderApplicationDossier } from '../types';
 import {
@@ -13,12 +14,14 @@ const TAJIK_CITIES = ['Dushanbe', 'Khujand', 'Panjakent', 'Hisor', 'Khorog', 'Ku
 const SERVICE_OPTIONS = ['Taxi', 'Ride-Hailing', 'Intercity Passenger Transport', 'Airport Transfer', 'Hotel Transfer', 'Tourist Transportation', 'VIP Transportation'];
 const LANGUAGE_OPTIONS = ['Tajik', 'Russian', 'English', 'Uzbek'];
 const PAYMENT_OPTIONS = ['Cash', 'Card', 'Online Payment'];
+/** 'Ride-Hailing' → 'RideHailing' (translation key of a service type) */
+const serviceKey = (s: string) => s.replace(/[^A-Za-z]/g, '');
 const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 export default function ProviderRegistrationWizardPage() {
   const { user } = useAuthStore();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, tc, formatDate } = useTranslation();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [saving, setSaving] = useState(false);
@@ -175,7 +178,7 @@ export default function ProviderRegistrationWizardPage() {
         setErrorMessage('');
       }
     } catch (err: any) {
-      if (!silent) setErrorMessage(err.response?.data?.message || 'Failed to auto-save draft.');
+      if (!silent) setErrorMessage(getApiErrorMessage(err, t('providerReg.saveDraftFailed')));
     } finally {
       if (!silent) setSaving(false);
     }
@@ -183,7 +186,7 @@ export default function ProviderRegistrationWizardPage() {
 
   const handleFileUpload = async (file: File, category: string, callback: (url: string) => void) => {
     if (file.size > 5 * 1024 * 1024) {
-      setErrorMessage('File size exceeds 5 MB limit.');
+      setErrorMessage(t('providerReg.v.fileTooLarge'));
       return;
     }
     const formData = new FormData();
@@ -197,7 +200,7 @@ export default function ProviderRegistrationWizardPage() {
       callback(res.data.url);
       setErrorMessage('');
     } catch (err: any) {
-      setErrorMessage(err.response?.data?.message || 'Failed to upload document file.');
+      setErrorMessage(getApiErrorMessage(err, t('providerReg.uploadFailed')));
     }
   };
 
@@ -205,77 +208,77 @@ export default function ProviderRegistrationWizardPage() {
     setErrorMessage('');
     if (step === 1) {
       if (!form.fullName || form.fullName.trim().length < 3) {
-        setErrorMessage('Full Name must be at least 3 characters.');
+        setErrorMessage(t('providerReg.v.fullName'));
         return false;
       }
       if (calculatedAge < 20) {
-        setErrorMessage('Driver must be at least 20 years old.');
+        setErrorMessage(t('providerReg.v.age'));
         return false;
       }
       if (!form.phone || form.phone.trim().length < 7) {
-        setErrorMessage('Valid Phone Number is required.');
+        setErrorMessage(t('providerReg.v.phone'));
         return false;
       }
       if (!form.currentAddress) {
-        setErrorMessage('Current Address is required.');
+        setErrorMessage(t('providerReg.v.address'));
         return false;
       }
     } else if (step === 2) {
       if (form.yearsDrivingExperience < 1 || form.yearsDrivingExperience > 60) {
-        setErrorMessage('Years of Driving Experience must be between 1 and 60 years.');
+        setErrorMessage(t('providerReg.v.experience'));
         return false;
       }
     } else if (step === 3) {
       if (!form.licenseNumber) {
-        setErrorMessage('Driver License Number is required.');
+        setErrorMessage(t('providerReg.v.licenseNo'));
         return false;
       }
       if (!form.licenseExpirationDate || new Date(form.licenseExpirationDate) <= new Date()) {
-        setErrorMessage('Driver License must not be expired.');
+        setErrorMessage(t('providerReg.v.licenseExpired'));
         return false;
       }
       if (!form.licenseFrontPhotoUrl) {
-        setErrorMessage('Front photo of Driver License is mandatory.');
+        setErrorMessage(t('providerReg.v.licensePhoto'));
         return false;
       }
     } else if (step === 4) {
       if (!form.vehicle?.registrationNumber) {
-        setErrorMessage('Vehicle Registration Number (e.g. 5679AN08) is required.');
+        setErrorMessage(t('providerReg.v.regNumber'));
         return false;
       }
       if (!form.vehicle?.brand || !form.vehicle?.model) {
-        setErrorMessage('Vehicle Brand and Model are required.');
+        setErrorMessage(t('providerReg.v.brandModel'));
         return false;
       }
       if ((form.vehicle?.vehiclePhotos?.length || 0) < 3) {
-        setErrorMessage('At least 3 vehicle photos are required.');
+        setErrorMessage(t('providerReg.v.photos'));
         return false;
       }
     } else if (step === 5) {
       if (!form.companyId && !form.customCompanyName) {
-        setErrorMessage('Please select a Transport Company or enter your Custom Company Name.');
+        setErrorMessage(t('providerReg.v.company'));
         return false;
       }
     } else if (step === 6) {
       if (!form.service?.serviceTypes?.length) {
-        setErrorMessage('Please select at least one Passenger Service Type.');
+        setErrorMessage(t('providerReg.v.serviceType'));
         return false;
       }
       if (!form.service?.availableCities?.length) {
-        setErrorMessage('Please select at least one Operating City.');
+        setErrorMessage(t('providerReg.v.city'));
         return false;
       }
     } else if (step === 7) {
       if (!form.vehicle?.registrationCertificateUrl) {
-        setErrorMessage('Vehicle Registration Certificate upload is required.');
+        setErrorMessage(t('providerReg.v.regCert'));
         return false;
       }
       if (!form.vehicle?.insuranceCertificateUrl) {
-        setErrorMessage('Vehicle Insurance Certificate upload is required.');
+        setErrorMessage(t('providerReg.v.insurance'));
         return false;
       }
       if (!form.emergencyContactName || !form.emergencyContactPhone) {
-        setErrorMessage('Emergency Contact Name and Phone Number are required.');
+        setErrorMessage(t('providerReg.v.emergency'));
         return false;
       }
     }
@@ -304,7 +307,7 @@ export default function ProviderRegistrationWizardPage() {
       await api.post('/provider-registration/submit', form);
       setSuccessSubmitted(true);
     } catch (err: any) {
-      setErrorMessage(err.response?.data?.message || 'Failed to submit application. Please verify all required fields.');
+      setErrorMessage(getApiErrorMessage(err, t('providerReg.submitFailed')));
     } finally {
       setSubmitting(false);
     }
@@ -313,9 +316,9 @@ export default function ProviderRegistrationWizardPage() {
   if (!user) {
     return (
       <div className="text-center py-24 bg-slate-950 text-slate-100 flex flex-col items-center justify-center min-h-[60vh]">
-        <p className="text-slate-400 text-lg font-light">{t('common.mustBeSignedIn', 'You must be signed in to submit a transport provider application.')}</p>
+        <p className="text-slate-400 text-lg font-light">{t('providerReg.mustBeSignedIn')}</p>
         <button onClick={() => navigate('/login')} className="mt-4 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold">
-          Sign In
+          {t('providerReg.signIn')}
         </button>
       </div>
     );
@@ -328,20 +331,20 @@ export default function ProviderRegistrationWizardPage() {
           <div className="w-20 h-20 bg-green-500/20 border border-green-500/40 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle2 className="h-10 w-10 text-green-400" />
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-3">Application Submitted!</h2>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-3">{t('providerReg.submittedTitle')}</h2>
           <p className="text-slate-300 font-light max-w-lg mx-auto mb-6 leading-relaxed">
-            Your passenger transport provider registration has been submitted and is currently under review by system administrators.
+            {t('providerReg.submittedText')}
           </p>
           <div className="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 text-xs text-slate-400 max-w-md mx-auto mb-8 space-y-1">
-            <div className="flex justify-between"><span>Status:</span> <span className="font-bold text-amber-400 uppercase">{existingApplication?.applicationStatus || 'Pending Review'}</span></div>
-            <div className="flex justify-between"><span>Submitted On:</span> <span>{new Date().toLocaleDateString()}</span></div>
-            <div className="flex justify-between"><span>Verification Badge:</span> <span className="text-slate-500 font-medium">Pending Checklist Audit</span></div>
+            <div className="flex justify-between"><span>{t('providerReg.statusLabel')}</span> <span className="font-bold text-amber-400 uppercase">{t(`providerApps.status.${existingApplication?.applicationStatus || 'PendingReview'}`)}</span></div>
+            <div className="flex justify-between"><span>{t('providerReg.submittedOn')}</span> <span>{formatDate(new Date())}</span></div>
+            <div className="flex justify-between"><span>{t('providerReg.badgeLabel')}</span> <span className="text-slate-500 font-medium">{t('providerReg.badgePending')}</span></div>
           </div>
           <button
             onClick={() => navigate('/')}
             className="px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg transition-all"
           >
-            Return to Homepage
+            {t('providerReg.backHome')}
           </button>
         </div>
       </div>
@@ -349,14 +352,14 @@ export default function ProviderRegistrationWizardPage() {
   }
 
   const stepsList = [
-    { num: 1, name: 'Personal', icon: User },
-    { num: 2, name: 'Experience', icon: Award },
-    { num: 3, name: 'License', icon: Shield },
-    { num: 4, name: 'Vehicle', icon: Car },
-    { num: 5, name: 'Company', icon: Building2 },
-    { num: 6, name: 'Services', icon: Clock },
-    { num: 7, name: 'Documents', icon: Upload },
-    { num: 8, name: 'Review', icon: CheckCircle2 }
+    { num: 1, name: t('providerReg.steps.personal'), icon: User },
+    { num: 2, name: t('providerReg.steps.experience'), icon: Award },
+    { num: 3, name: t('providerReg.steps.license'), icon: Shield },
+    { num: 4, name: t('providerReg.steps.vehicle'), icon: Car },
+    { num: 5, name: t('providerReg.steps.company'), icon: Building2 },
+    { num: 6, name: t('providerReg.steps.services'), icon: Clock },
+    { num: 7, name: t('providerReg.steps.documents'), icon: Upload },
+    { num: 8, name: t('providerReg.steps.review'), icon: CheckCircle2 }
   ];
 
   return (
@@ -365,11 +368,11 @@ export default function ProviderRegistrationWizardPage() {
       <div className="text-center space-y-2 mb-8">
         <span className="inline-flex items-center space-x-2 bg-blue-500/10 border border-blue-500/30 text-sky-400 text-xs font-semibold px-4 py-1.5 rounded-full uppercase tracking-wider">
           <Sparkles className="h-3.5 w-3.5 animate-spin" />
-          <span>Passenger Transport Registration</span>
+          <span>{t('providerReg.badge')}</span>
         </span>
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">Become a Registered Driver</h1>
+        <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">{t('providerReg.title')}</h1>
         <p className="text-slate-400 text-sm font-light max-w-2xl mx-auto">
-          Register your taxi, ride-hailing, or intercity passenger service in Tajikistan.
+          {t('providerReg.subtitle')}
         </p>
       </div>
 
@@ -415,30 +418,30 @@ export default function ProviderRegistrationWizardPage() {
       )}
 
       {/* Wizard Steps Container */}
-      <div className="bg-slate-900/40 border border-slate-800/80 rounded-[28px] p-6 sm:p-10 shadow-2xl backdrop-blur-xl text-left space-y-6">
+      <div className="bg-slate-900/40 border border-slate-800/80 rounded-[28px] p-6 sm:p-10 shadow-2xl backdrop-blur-xl text-start space-y-6">
 
         {/* STEP 1: Personal Information */}
         {currentStep === 1 && (
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-white border-b border-slate-800/60 pb-3 flex items-center gap-2">
               <User className="h-6 w-6 text-blue-500" />
-              <span>Step 1: Personal Information</span>
+              <span>{t('providerReg.step1')}</span>
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Full Name *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.fullName')}</label>
                 <input
                   type="text"
                   value={form.fullName}
                   onChange={e => setForm({ ...form, fullName: e.target.value })}
-                  placeholder="e.g. Alisher Navruzov"
+                  placeholder={t('providerReg.fullNamePlaceholder')}
                   className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Phone Number *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.phone')}</label>
                 <input
                   type="text"
                   value={form.phone}
@@ -449,46 +452,46 @@ export default function ProviderRegistrationWizardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Date of Birth * (Min age: 20)</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.dob')}</label>
                 <input
                   type="date"
                   value={form.dateOfBirth}
                   onChange={e => setForm({ ...form, dateOfBirth: e.target.value })}
                   className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500"
                 />
-                <span className="text-xs text-sky-400 mt-1 block">Calculated Age: {calculatedAge} years old</span>
+                <span className="text-xs text-sky-400 mt-1 block">{t('providerReg.calculatedAge', { age: calculatedAge })}</span>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Gender</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.gender')}</label>
                 <select
                   value={form.gender}
                   onChange={e => setForm({ ...form, gender: e.target.value })}
                   className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 cursor-pointer"
                 >
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
+                  <option value="Male">{t('providerReg.male')}</option>
+                  <option value="Female">{t('providerReg.female')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Current City *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.currentCity')}</label>
                 <select
                   value={form.currentCity}
                   onChange={e => setForm({ ...form, currentCity: e.target.value })}
                   className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 cursor-pointer"
                 >
-                  {TAJIK_CITIES.map(c => <option key={c} value={c}>{c}</option>)}
+                  {TAJIK_CITIES.map(c => <option key={c} value={c}>{tc(c)}</option>)}
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Current Address *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.currentAddress')}</label>
                 <input
                   type="text"
                   value={form.currentAddress}
                   onChange={e => setForm({ ...form, currentAddress: e.target.value })}
-                  placeholder="Street, Building, Apt"
+                  placeholder={t('providerReg.addressPlaceholder')}
                   className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500"
                 />
               </div>
@@ -501,12 +504,12 @@ export default function ProviderRegistrationWizardPage() {
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-white border-b border-slate-800/60 pb-3 flex items-center gap-2">
               <Award className="h-6 w-6 text-blue-500" />
-              <span>Step 2: Driving Experience</span>
+              <span>{t('providerReg.step2')}</span>
             </h2>
 
             <div className="space-y-6">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Years of Driving Experience (Min: 1, Max: 60) *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.yearsExp')}</label>
                 <input
                   type="number"
                   min={1}
@@ -526,17 +529,17 @@ export default function ProviderRegistrationWizardPage() {
                   className="w-5 h-5 accent-blue-600 rounded cursor-pointer"
                 />
                 <label htmlFor="proDriver" className="text-sm font-medium text-slate-200 cursor-pointer">
-                  I am a licensed professional passenger transport driver
+                  {t('providerReg.professional')}
                 </label>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Previous Transport Company (Optional)</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.prevCompany')}</label>
                 <input
                   type="text"
                   value={form.previousCompany || ''}
                   onChange={e => setForm({ ...form, previousCompany: e.target.value })}
-                  placeholder="e.g. Dushanbe City Express"
+                  placeholder={t('providerReg.prevCompanyPlaceholder')}
                   className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500"
                 />
               </div>
@@ -549,36 +552,36 @@ export default function ProviderRegistrationWizardPage() {
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-white border-b border-slate-800/60 pb-3 flex items-center gap-2">
               <Shield className="h-6 w-6 text-blue-500" />
-              <span>Step 3: Driver License Verification</span>
+              <span>{t('providerReg.step3')}</span>
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">License Serial Number *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.licenseNo')}</label>
                 <input
                   type="text"
                   value={form.licenseNumber}
                   onChange={e => setForm({ ...form, licenseNumber: e.target.value.toUpperCase() })}
-                  placeholder="e.g. TJ9982341"
+                  placeholder={t('providerReg.licenseNoPlaceholder')}
                   className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">License Category *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.licenseCategory')}</label>
                 <select
                   value={form.licenseCategory}
                   onChange={e => setForm({ ...form, licenseCategory: e.target.value })}
                   className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 cursor-pointer"
                 >
-                  <option value="B">Category B (Car / Taxi)</option>
-                  <option value="BC">Category BC (Car & Light Truck)</option>
-                  <option value="D">Category D (Bus / Minibus)</option>
+                  <option value="B">{t('providerReg.catB')}</option>
+                  <option value="BC">{t('providerReg.catBC')}</option>
+                  <option value="D">{t('providerReg.catD')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Issue Date *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.issueDate')}</label>
                 <input
                   type="date"
                   value={form.licenseIssueDate}
@@ -588,7 +591,7 @@ export default function ProviderRegistrationWizardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Expiration Date * (Must be valid)</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.expiryDate')}</label>
                 <input
                   type="date"
                   value={form.licenseExpirationDate}
@@ -600,14 +603,14 @@ export default function ProviderRegistrationWizardPage() {
 
             {/* Front License Upload */}
             <div className="pt-4 border-t border-slate-800/60">
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Front License Photo * (JPG, PNG, WEBP, max 5MB)</label>
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.licensePhoto')}</label>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={e => e.target.files?.[0] && handleFileUpload(e.target.files[0], 'license', url => setForm({ ...form, licenseFrontPhotoUrl: url }))}
-                className="block w-full text-xs text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
+                className="block w-full text-xs text-slate-400 file:me-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
               />
-              {form.licenseFrontPhotoUrl && <p className="text-xs text-green-400 mt-2 font-medium">✓ Front license photo uploaded successfully</p>}
+              {form.licenseFrontPhotoUrl && <p className="text-xs text-green-400 mt-2 font-medium">{t('providerReg.licensePhotoOk')}</p>}
             </div>
           </div>
         )}
@@ -617,12 +620,12 @@ export default function ProviderRegistrationWizardPage() {
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-white border-b border-slate-800/60 pb-3 flex items-center gap-2">
               <Car className="h-6 w-6 text-blue-500" />
-              <span>Step 4: Vehicle Details</span>
+              <span>{t('providerReg.step4')}</span>
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Vehicle Reg Number * (e.g. 5679AN08)</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.regNumber')}</label>
                 <input
                   type="text"
                   value={form.vehicle?.registrationNumber || ''}
@@ -633,7 +636,7 @@ export default function ProviderRegistrationWizardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Brand *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.brand')}</label>
                 <input
                   type="text"
                   value={form.vehicle?.brand || ''}
@@ -644,7 +647,7 @@ export default function ProviderRegistrationWizardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Model *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.model')}</label>
                 <input
                   type="text"
                   value={form.vehicle?.model || ''}
@@ -655,7 +658,7 @@ export default function ProviderRegistrationWizardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Year *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.year')}</label>
                 <input
                   type="number"
                   value={form.vehicle?.manufacturingYear || 2021}
@@ -665,18 +668,18 @@ export default function ProviderRegistrationWizardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Color *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.color')}</label>
                 <input
                   type="text"
                   value={form.vehicle?.color || ''}
                   onChange={e => setForm({ ...form, vehicle: { ...form.vehicle!, color: e.target.value } })}
-                  placeholder="White"
+                  placeholder={t('providerReg.colorPlaceholder')}
                   className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Passenger Seats *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.seats')}</label>
                 <input
                   type="number"
                   min={1}
@@ -690,16 +693,16 @@ export default function ProviderRegistrationWizardPage() {
 
             {/* Vehicle Feature Toggles */}
             <div className="pt-4 border-t border-slate-800/60">
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Vehicle Features</label>
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">{t('providerReg.features')}</label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                  { key: 'hasAirConditioning', label: 'Air Conditioning' },
-                  { key: 'hasWifi', label: 'Free Wi-Fi' },
-                  { key: 'hasLuggageSpace', label: 'Luggage Trunk' },
-                  { key: 'childSeatAvailable', label: 'Child Seat' },
-                  { key: 'wheelchairAccessible', label: 'Wheelchair Access' },
-                  { key: 'petFriendly', label: 'Pet Friendly' },
-                  { key: 'smokingAllowed', label: 'Smoking Allowed' }
+                  { key: 'hasAirConditioning', label: t('providerReg.f.ac') },
+                  { key: 'hasWifi', label: t('providerReg.f.wifi') },
+                  { key: 'hasLuggageSpace', label: t('providerReg.f.luggage') },
+                  { key: 'childSeatAvailable', label: t('providerReg.f.childSeat') },
+                  { key: 'wheelchairAccessible', label: t('providerReg.f.wheelchair') },
+                  { key: 'petFriendly', label: t('providerReg.f.pets') },
+                  { key: 'smokingAllowed', label: t('providerReg.f.smoking') }
                 ].map(f => (
                   <label key={f.key} className="flex items-center space-x-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800 cursor-pointer">
                     <input
@@ -717,7 +720,7 @@ export default function ProviderRegistrationWizardPage() {
             {/* Vehicle Photos Upload (Min 3 / Max 10) */}
             <div className="pt-4 border-t border-slate-800/60">
               <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                Vehicle Photos * (Uploaded: {form.vehicle?.vehiclePhotos?.length || 0} / Min: 3, Max: 10)
+                {t('providerReg.photosLabel', { count: form.vehicle?.vehiclePhotos?.length || 0 })}
               </label>
               <input
                 type="file"
@@ -728,12 +731,12 @@ export default function ProviderRegistrationWizardPage() {
                     setForm({ ...form, vehicle: { ...form.vehicle!, vehiclePhotos: [...currentPhotos, url] } });
                   }
                 })}
-                className="block w-full text-xs text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
+                className="block w-full text-xs text-slate-400 file:me-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
               />
               <div className="flex gap-2 mt-3 flex-wrap">
                 {form.vehicle?.vehiclePhotos.map((p, idx) => (
                   <div key={idx} className="relative w-16 h-16 rounded-xl overflow-hidden border border-slate-700">
-                    <img src={`${API_ORIGIN}${p}`} alt="Vehicle" className="w-full h-full object-cover" />
+                    <img src={`${API_ORIGIN}${p}`} alt={t('providerReg.vehicleAlt')} className="w-full h-full object-cover" />
                   </div>
                 ))}
               </div>
@@ -746,12 +749,12 @@ export default function ProviderRegistrationWizardPage() {
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-white border-b border-slate-800/60 pb-3 flex items-center gap-2">
               <Building2 className="h-6 w-6 text-blue-500" />
-              <span>Step 5: Transport Company</span>
+              <span>{t('providerReg.step5')}</span>
             </h2>
 
             <div className="space-y-6">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Select Operating Company in {form.currentCity}</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">{t('providerReg.selectCompanyIn', { city: tc(form.currentCity) })}</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {companies.map(c => (
                     <div
@@ -764,7 +767,7 @@ export default function ProviderRegistrationWizardPage() {
                       }`}
                     >
                       <div className="font-bold text-sm">{c.name}</div>
-                      <div className="text-xs text-slate-500 mt-1">Operating in {c.operatingCities?.join(', ') || 'All Cities'}</div>
+                      <div className="text-xs text-slate-500 mt-1">{t('providerReg.operatingIn', { cities: c.operatingCities?.length ? c.operatingCities.map((x) => tc(x)).join(', ') : t('common.allCities') })}</div>
                     </div>
                   ))}
 
@@ -776,40 +779,40 @@ export default function ProviderRegistrationWizardPage() {
                         : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
                     }`}
                   >
-                    <div className="font-bold text-sm">Other / Custom Company</div>
-                    <div className="text-xs text-slate-500 mt-1">Specify custom company for admin review</div>
+                    <div className="font-bold text-sm">{t('providerReg.customCompany')}</div>
+                    <div className="text-xs text-slate-500 mt-1">{t('providerReg.customCompanyHint')}</div>
                   </div>
                 </div>
               </div>
 
               {!form.companyId && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Custom Company Name *</label>
+                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.customCompanyName')}</label>
                   <input
                     type="text"
                     value={form.customCompanyName || ''}
                     onChange={e => setForm({ ...form, customCompanyName: e.target.value })}
-                    placeholder="Enter full company name"
+                    placeholder={t('providerReg.customCompanyPlaceholder')}
                     className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Employment Type</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.employmentType')}</label>
                 <div className="flex gap-3">
-                  {['Driver', 'Owner', 'Partner'].map(t => (
+                  {['Driver', 'Owner', 'Partner'].map(emp => (
                     <button
-                      key={t}
+                      key={emp}
                       type="button"
-                      onClick={() => setForm({ ...form, employmentType: t as any })}
+                      onClick={() => setForm({ ...form, employmentType: emp as any })}
                       className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                        form.employmentType === t
+                        form.employmentType === emp
                           ? 'bg-blue-600 text-white'
                           : 'bg-slate-950 border border-slate-800 text-slate-400'
                       }`}
                     >
-                      {t}
+                      {t(`providerReg.employment.${emp}`, emp)}
                     </button>
                   ))}
                 </div>
@@ -823,12 +826,12 @@ export default function ProviderRegistrationWizardPage() {
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-white border-b border-slate-800/60 pb-3 flex items-center gap-2">
               <Clock className="h-6 w-6 text-blue-500" />
-              <span>Step 6: Services & Availability</span>
+              <span>{t('providerReg.step6')}</span>
             </h2>
 
             <div className="space-y-6">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Service Types Offered *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.serviceTypes')}</label>
                 <div className="flex flex-wrap gap-2">
                   {SERVICE_OPTIONS.map(s => {
                     const isSelected = form.service?.serviceTypes?.includes(s);
@@ -845,7 +848,7 @@ export default function ProviderRegistrationWizardPage() {
                           isSelected ? 'bg-blue-600 border-blue-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'
                         }`}
                       >
-                        {s}
+                        {t(`providerReg.services.${serviceKey(s)}`, s)}
                       </button>
                     );
                   })}
@@ -853,7 +856,7 @@ export default function ProviderRegistrationWizardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Operating Cities *</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.operatingCities')}</label>
                 <div className="flex flex-wrap gap-2">
                   {TAJIK_CITIES.map(c => {
                     const isSelected = form.service?.availableCities?.includes(c);
@@ -870,7 +873,7 @@ export default function ProviderRegistrationWizardPage() {
                           isSelected ? 'bg-blue-600 border-blue-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'
                         }`}
                       >
-                        {c}
+                        {tc(c)}
                       </button>
                     );
                   })}
@@ -878,7 +881,7 @@ export default function ProviderRegistrationWizardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Languages Spoken</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.languages')}</label>
                 <div className="flex flex-wrap gap-2">
                   {LANGUAGE_OPTIONS.map(l => {
                     const isSelected = form.service?.languagesSpoken?.includes(l);
@@ -895,7 +898,7 @@ export default function ProviderRegistrationWizardPage() {
                           isSelected ? 'bg-blue-600 border-blue-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'
                         }`}
                       >
-                        {l}
+                        {tc(l)}
                       </button>
                     );
                   })}
@@ -910,46 +913,46 @@ export default function ProviderRegistrationWizardPage() {
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-white border-b border-slate-800/60 pb-3 flex items-center gap-2">
               <Upload className="h-6 w-6 text-blue-500" />
-              <span>Step 7: Mandatory Documents</span>
+              <span>{t('providerReg.step7')}</span>
             </h2>
 
             <div className="space-y-6">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Vehicle Registration Certificate * (JPG, PNG, WEBP)</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.regCertificate')}</label>
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={e => e.target.files?.[0] && handleFileUpload(e.target.files[0], 'reg_cert', url => setForm({ ...form, vehicle: { ...form.vehicle!, registrationCertificateUrl: url } }))}
-                  className="block w-full text-xs text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white cursor-pointer"
+                  className="block w-full text-xs text-slate-400 file:me-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white cursor-pointer"
                 />
-                {form.vehicle?.registrationCertificateUrl && <p className="text-xs text-green-400 mt-2 font-medium">✓ Registration Certificate uploaded</p>}
+                {form.vehicle?.registrationCertificateUrl && <p className="text-xs text-green-400 mt-2 font-medium">{t('providerReg.regCertificateOk')}</p>}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Vehicle Insurance Policy * (JPG, PNG, WEBP)</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.insurance')}</label>
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={e => e.target.files?.[0] && handleFileUpload(e.target.files[0], 'insurance', url => setForm({ ...form, vehicle: { ...form.vehicle!, insuranceCertificateUrl: url } }))}
-                  className="block w-full text-xs text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white cursor-pointer"
+                  className="block w-full text-xs text-slate-400 file:me-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white cursor-pointer"
                 />
-                {form.vehicle?.insuranceCertificateUrl && <p className="text-xs text-green-400 mt-2 font-medium">✓ Insurance Policy uploaded</p>}
+                {form.vehicle?.insuranceCertificateUrl && <p className="text-xs text-green-400 mt-2 font-medium">{t('providerReg.insuranceOk')}</p>}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-slate-800/60">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Emergency Contact Name *</label>
+                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.emergencyName')}</label>
                   <input
                     type="text"
                     value={form.emergencyContactName}
                     onChange={e => setForm({ ...form, emergencyContactName: e.target.value })}
-                    placeholder="e.g. Brother / Relative"
+                    placeholder={t('providerReg.emergencyNamePlaceholder')}
                     className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Emergency Contact Phone *</label>
+                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.emergencyPhone')}</label>
                   <input
                     type="text"
                     value={form.emergencyContactPhone}
@@ -968,30 +971,30 @@ export default function ProviderRegistrationWizardPage() {
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-white border-b border-slate-800/60 pb-3 flex items-center gap-2">
               <CheckCircle2 className="h-6 w-6 text-blue-500" />
-              <span>Step 8: Review Dossier & Submit</span>
+              <span>{t('providerReg.step8')}</span>
             </h2>
 
             <div className="bg-slate-950/80 p-6 rounded-2xl border border-slate-800 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-4 border-b border-slate-800 pb-3">
-                <div><span className="text-slate-500">Name:</span> <span className="font-bold text-white ml-2">{form.fullName}</span></div>
-                <div><span className="text-slate-500">Age:</span> <span className="font-bold text-white ml-2">{calculatedAge} yrs</span></div>
-                <div><span className="text-slate-500">Phone:</span> <span className="font-bold text-white ml-2">{form.phone}</span></div>
-                <div><span className="text-slate-500">City:</span> <span className="font-bold text-white ml-2">{form.currentCity}</span></div>
+                <div><span className="text-slate-500">{t('providerReg.r.name')}</span> <span className="font-bold text-white ms-2">{form.fullName}</span></div>
+                <div><span className="text-slate-500">{t('providerReg.r.age')}</span> <span className="font-bold text-white ms-2">{t('providerReg.yearsShort', { count: calculatedAge })}</span></div>
+                <div><span className="text-slate-500">{t('providerReg.r.phone')}</span> <span className="font-bold text-white ms-2">{form.phone}</span></div>
+                <div><span className="text-slate-500">{t('providerReg.r.city')}</span> <span className="font-bold text-white ms-2">{tc(form.currentCity)}</span></div>
               </div>
 
               <div className="grid grid-cols-2 gap-4 border-b border-slate-800 pb-3">
-                <div><span className="text-slate-500">License Number:</span> <span className="font-bold text-white ml-2">{form.licenseNumber}</span></div>
-                <div><span className="text-slate-500">Driving Exp:</span> <span className="font-bold text-white ml-2">{form.yearsDrivingExperience} yrs</span></div>
+                <div><span className="text-slate-500">{t('providerReg.r.license')}</span> <span className="font-bold text-white ms-2">{form.licenseNumber}</span></div>
+                <div><span className="text-slate-500">{t('providerReg.r.experience')}</span> <span className="font-bold text-white ms-2">{t('providerReg.yearsShort', { count: form.yearsDrivingExperience })}</span></div>
               </div>
 
               <div className="grid grid-cols-2 gap-4 border-b border-slate-800 pb-3">
-                <div><span className="text-slate-500">Vehicle:</span> <span className="font-bold text-white ml-2">{form.vehicle?.brand} {form.vehicle?.model} ({form.vehicle?.registrationNumber})</span></div>
-                <div><span className="text-slate-500">Vehicle Photos:</span> <span className="font-bold text-green-400 ml-2">{form.vehicle?.vehiclePhotos.length} photos</span></div>
+                <div><span className="text-slate-500">{t('providerReg.r.vehicle')}</span> <span className="font-bold text-white ms-2">{form.vehicle?.brand} {form.vehicle?.model} ({form.vehicle?.registrationNumber})</span></div>
+                <div><span className="text-slate-500">{t('providerReg.r.photos')}</span> <span className="font-bold text-green-400 ms-2">{t('providerReg.photoCount', { count: form.vehicle?.vehiclePhotos.length ?? 0 })}</span></div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <div><span className="text-slate-500">Services:</span> <span className="font-bold text-white ml-2">{form.service?.serviceTypes.join(', ')}</span></div>
-                <div><span className="text-slate-500">Emergency Contact:</span> <span className="font-bold text-white ml-2">{form.emergencyContactName} ({form.emergencyContactPhone})</span></div>
+                <div><span className="text-slate-500">{t('providerReg.r.services')}</span> <span className="font-bold text-white ms-2">{form.service?.serviceTypes.map((s) => t(`providerReg.services.${serviceKey(s)}`, s)).join(', ')}</span></div>
+                <div><span className="text-slate-500">{t('providerReg.r.emergency')}</span> <span className="font-bold text-white ms-2">{form.emergencyContactName} ({form.emergencyContactPhone})</span></div>
               </div>
             </div>
           </div>
@@ -1004,8 +1007,8 @@ export default function ProviderRegistrationWizardPage() {
               onClick={prevStep}
               className="flex items-center space-x-2 px-6 py-3 bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-300 font-semibold rounded-2xl transition-all"
             >
-              <ChevronLeft className="h-4 w-4" />
-              <span>Previous</span>
+              <ChevronLeft className="rtl:-scale-x-100 h-4 w-4" />
+              <span>{t('providerReg.previous')}</span>
             </button>
           ) : <div />}
 
@@ -1016,7 +1019,7 @@ export default function ProviderRegistrationWizardPage() {
               className="flex items-center space-x-2 px-5 py-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-semibold rounded-2xl transition-all cursor-pointer"
             >
               <Save className="h-4 w-4" />
-              <span>{saving ? 'Saving...' : 'Save Draft'}</span>
+              <span>{saving ? t('providerReg.saving') : t('providerReg.saveDraft')}</span>
             </button>
 
             {currentStep < 8 ? (
@@ -1024,8 +1027,8 @@ export default function ProviderRegistrationWizardPage() {
                 onClick={nextStep}
                 className="flex items-center space-x-2 px-7 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 transition-all cursor-pointer"
               >
-                <span>Next</span>
-                <ChevronRight className="h-4 w-4" />
+                <span>{t('providerReg.next')}</span>
+                <ChevronRight className="rtl:-scale-x-100 h-4 w-4" />
               </button>
             ) : (
               <button
@@ -1033,7 +1036,7 @@ export default function ProviderRegistrationWizardPage() {
                 disabled={submitting}
                 className="flex items-center space-x-2 px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-2xl shadow-xl shadow-emerald-600/20 transition-all cursor-pointer"
               >
-                <span>{submitting ? 'Submitting...' : 'Submit Application'}</span>
+                <span>{submitting ? t('providerReg.submitting') : t('providerReg.submit')}</span>
                 <CheckCircle2 className="h-5 w-5" />
               </button>
             )}

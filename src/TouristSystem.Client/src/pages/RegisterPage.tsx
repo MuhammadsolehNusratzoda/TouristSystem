@@ -77,90 +77,90 @@ export default function RegisterPage() {
       <div className="mt-8 sm:mx-auto w-full max-w-md">
         <div className="bg-slate-900/40 border border-slate-900/60 py-8 px-4 shadow-xl sm:rounded-[28px] sm:px-10 backdrop-blur-xl">
           {error && (
-            <div className="mb-4 bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-2xl flex items-center space-x-2 text-sm text-left">
+            <div className="mb-4 bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-2xl flex items-center space-x-2 text-sm text-start">
               <AlertCircle className="h-5 w-5 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 text-left">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 text-start">
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-2">{t('auth.fullName', 'Full Name')}</label>
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-2">{t('auth.fullName', 'Full Name')}</label>
               <div className="relative rounded-2xl">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <div className="absolute inset-y-0 start-0 ps-4 flex items-center pointer-events-none">
                   <User className="h-5 w-5 text-slate-500" />
                 </div>
                 <input
                   {...register('fullName')}
                   type="text"
-                  className={`block w-full pl-12 pr-4 py-3 border rounded-2xl bg-slate-950 text-slate-100 placeholder-slate-650 focus:outline-none focus:border-blue-500 transition-colors text-sm ${
+                  className={`block w-full ps-12 pe-4 py-3 border rounded-2xl bg-slate-950 text-slate-100 placeholder-slate-650 focus:outline-none focus:border-blue-500 transition-colors text-sm ${
                     errors.fullName ? 'border-red-550' : 'border-slate-800'
                   }`}
-                  placeholder="John Doe"
+                  placeholder={t('auth.fullNamePlaceholder')}
                 />
               </div>
               {errors.fullName && (
-                <p className="mt-1 text-xs text-red-400 ml-2">{t(errors.fullName.message || '')}</p>
+                <p className="mt-1 text-xs text-red-400 ms-2">{t(errors.fullName.message || '')}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-2">{t('auth.email', 'Email Address')}</label>
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-2">{t('auth.email', 'Email Address')}</label>
               <div className="relative rounded-2xl">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <div className="absolute inset-y-0 start-0 ps-4 flex items-center pointer-events-none">
                   <Mail className="h-5 w-5 text-slate-500" />
                 </div>
                 <input
                   {...register('email')}
                   type="email"
-                  className={`block w-full pl-12 pr-4 py-3 border rounded-2xl bg-slate-950 text-slate-100 placeholder-slate-650 focus:outline-none focus:border-blue-500 transition-colors text-sm ${
+                  className={`block w-full ps-12 pe-4 py-3 border rounded-2xl bg-slate-950 text-slate-100 placeholder-slate-650 focus:outline-none focus:border-blue-500 transition-colors text-sm ${
                     errors.email ? 'border-red-550' : 'border-slate-800'
                   }`}
                   placeholder="you@example.com"
                 />
               </div>
               {errors.email && (
-                <p className="mt-1 text-xs text-red-400 ml-2">{t(errors.email.message || '')}</p>
+                <p className="mt-1 text-xs text-red-400 ms-2">{t(errors.email.message || '')}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-2">{t('auth.phoneNumber', 'Phone Number')}</label>
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-2">{t('auth.phoneNumber', 'Phone Number')}</label>
               <div className="relative rounded-2xl">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <div className="absolute inset-y-0 start-0 ps-4 flex items-center pointer-events-none">
                   <Phone className="h-5 w-5 text-slate-500" />
                 </div>
                 <input
                   {...register('phoneNumber')}
                   type="text"
-                  className={`block w-full pl-12 pr-4 py-3 border rounded-2xl bg-slate-950 text-slate-100 placeholder-slate-650 focus:outline-none focus:border-blue-500 transition-colors text-sm ${
+                  className={`block w-full ps-12 pe-4 py-3 border rounded-2xl bg-slate-950 text-slate-100 placeholder-slate-650 focus:outline-none focus:border-blue-500 transition-colors text-sm ${
                     errors.phoneNumber ? 'border-red-550' : 'border-slate-800'
                   }`}
                   placeholder="+992 90 123 4567"
                 />
               </div>
               {errors.phoneNumber && (
-                <p className="mt-1 text-xs text-red-400 ml-2">{t(errors.phoneNumber.message || '')}</p>
+                <p className="mt-1 text-xs text-red-400 ms-2">{t(errors.phoneNumber.message || '')}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-2">{t('auth.password', 'Password')}</label>
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-2">{t('auth.password', 'Password')}</label>
               <div className="relative rounded-2xl">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <div className="absolute inset-y-0 start-0 ps-4 flex items-center pointer-events-none">
                   <KeyRound className="h-5 w-5 text-slate-500" />
                 </div>
                 <input
                   {...register('password')}
                   type="password"
-                  className={`block w-full pl-12 pr-4 py-3 border rounded-2xl bg-slate-950 text-slate-100 placeholder-slate-650 focus:outline-none focus:border-blue-500 transition-colors text-sm ${
+                  className={`block w-full ps-12 pe-4 py-3 border rounded-2xl bg-slate-950 text-slate-100 placeholder-slate-650 focus:outline-none focus:border-blue-500 transition-colors text-sm ${
                     errors.password ? 'border-red-550' : 'border-slate-800'
                   }`}
                   placeholder="••••••••"
                 />
               </div>
               {errors.password && (
-                <p className="mt-1 text-xs text-red-400 ml-2">{t(errors.password.message || '')}</p>
+                <p className="mt-1 text-xs text-red-400 ms-2">{t(errors.password.message || '')}</p>
               )}
             </div>
 

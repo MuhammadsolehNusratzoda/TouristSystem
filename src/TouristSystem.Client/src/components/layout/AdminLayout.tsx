@@ -3,26 +3,20 @@ import { useAuthStore } from '../../app/store';
 import { useTranslation } from '../../hooks/useTranslation';
 import {
   BarChart2, Users, MapPin, ClipboardList, LogOut, Search,
-  HelpCircle, Compass, ArrowLeft, Sun, Moon, Plus, Globe, Car
+  HelpCircle, Compass, ArrowLeft, Sun, Moon, Plus, Car
 } from 'lucide-react';
 import NotificationBell from './NotificationBell';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useState } from 'react';
+import LanguageSwitcher from '../common/LanguageSwitcher';
+import { BRAND_NAME_SPACED } from '../../app/brand';
 
 export default function AdminLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { t, lang, setLang } = useTranslation();
+  const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const theme = useAuthStore((state) => state.theme);
   const setTheme = useAuthStore((state) => state.setTheme);
-  const [showLangDropdown, setShowLangDropdown] = useState(false);
-
-  const selectLanguage = (selectedLang: 'en' | 'ru' | 'tj') => {
-    setLang(selectedLang);
-    setShowLangDropdown(false);
-  };
 
   const isActive = (path: string) => pathname === path;
 
@@ -59,12 +53,12 @@ export default function AdminLayout() {
     },
     {
       path: '/admin/provider-applications',
-      label: 'Driver Applications',
+      label: t('admin.driverApplications'),
       icon: ClipboardList
     },
     {
       path: '/register-provider',
-      label: 'Register Provider',
+      label: t('admin.registerProvider'),
       icon: Car
     },
     {
@@ -78,7 +72,7 @@ export default function AdminLayout() {
     <div className="flex h-screen w-screen overflow-hidden bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 transition-colors duration-300">
       
       {/* SIDEBAR */}
-      <aside className="w-64 shrink-0 bg-[#0b1b33] dark:bg-[#070f1e] text-slate-300 flex flex-col justify-between border-r border-slate-800/20 shadow-2xl relative z-20">
+      <aside className="w-64 shrink-0 bg-[#0b1b33] dark:bg-[#070f1e] text-slate-300 flex flex-col justify-between border-e border-slate-800/20 shadow-2xl relative z-20">
         
         {/* Top brand */}
         <div>
@@ -87,8 +81,8 @@ export default function AdminLayout() {
               <div className="bg-blue-600 p-2 rounded-xl text-white shadow-md shadow-blue-500/20">
                 <Compass className="h-5 w-5 animate-spin-slow" />
               </div>
-              <div className="text-left">
-                <h1 className="text-lg font-extrabold tracking-tight leading-none">Tajikistan Travel</h1>
+              <div className="text-start">
+                <h1 className="text-lg font-extrabold tracking-tight leading-none">{BRAND_NAME_SPACED}</h1>
                 <span className="text-[10px] text-slate-400 uppercase tracking-widest font-semibold font-sans">{t('admin.panelSubtitle', 'Admin Panel')}</span>
               </div>
             </Link>
@@ -106,7 +100,7 @@ export default function AdminLayout() {
           </div>
 
           {/* Navigation Links */}
-          <nav className="px-3 py-4 space-y-1 text-left">
+          <nav className="px-3 py-4 space-y-1 text-start">
             {menuItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.path);
@@ -116,7 +110,7 @@ export default function AdminLayout() {
                   to={item.path}
                   className={`flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold tracking-wide transition-all duration-200 ${
                     active 
-                      ? 'bg-[#152e54] text-white shadow-inner border-l-4 border-blue-500 pl-3' 
+                      ? 'bg-[#152e54] text-white shadow-inner border-s-4 border-blue-500 ps-3' 
                       : 'hover:bg-slate-800/40 text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -134,12 +128,12 @@ export default function AdminLayout() {
             to="/"
             className="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-colors"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="rtl:-scale-x-100 h-4 w-4" />
             <span>{t('common.backToHome', 'Back to Home')}</span>
           </Link>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer text-left"
+            className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer text-start"
           >
             <LogOut className="h-4 w-4" />
             <span>{t('common.signOut', 'Logout')}</span>
@@ -167,52 +161,14 @@ export default function AdminLayout() {
           <div className="flex items-center space-x-6">
             
             {/* Language Selector */}
-            <div className="relative">
-              <button
-                onClick={() => setShowLangDropdown(!showLangDropdown)}
-                className="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-sky-400 p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center space-x-1 focus:outline-none cursor-pointer"
-                title={t('common.changeLanguage', 'Change Language')}
-              >
-                <Globe className="h-5 w-5" />
-                <span className="text-xs uppercase font-bold ml-1">{lang}</span>
-              </button>
-
-              <AnimatePresence>
-                {showLangDropdown && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 10 }}
-                    className="absolute right-0 mt-2 w-36 bg-white dark:bg-slate-900 border border-gray-200/50 dark:border-slate-800/80 rounded-2xl shadow-xl py-1.5 z-50 backdrop-blur-xl"
-                  >
-                    <button
-                      onClick={() => selectLanguage('en')}
-                      className="flex w-full items-center px-4 py-2 text-sm text-gray-705 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800/50 cursor-pointer"
-                    >
-                      🇬🇧 {t('langEnglish', 'English')}
-                    </button>
-                    <button
-                      onClick={() => selectLanguage('ru')}
-                      className="flex w-full items-center px-4 py-2 text-sm text-gray-750 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800/50 cursor-pointer"
-                    >
-                      🇷🇺 {t('langRussian', 'Russian')}
-                    </button>
-                    <button
-                      onClick={() => selectLanguage('tj')}
-                      className="flex w-full items-center px-4 py-2 text-sm text-gray-750 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800/50 cursor-pointer"
-                    >
-                      🇹🇯 {t('langTajik', 'Tajik')}
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            <LanguageSwitcher />
 
             {/* Theme Toggle */}
             <button
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               className="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer"
-              title="Toggle Theme"
+              title={t('common.toggleTheme')}
+              aria-label={t('common.toggleTheme')}
             >
               {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>
@@ -221,18 +177,22 @@ export default function AdminLayout() {
             <NotificationBell />
 
             {/* Help */}
-            <button className="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer">
+            <button
+              className="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer"
+              title={t('admin.help')}
+              aria-label={t('admin.help')}
+            >
               <HelpCircle className="h-5 w-5" />
             </button>
 
             <span className="w-px h-5 bg-slate-200 dark:bg-slate-800" />
 
             {/* Admin Profile */}
-            <div className="flex items-center space-x-3 text-left">
+            <div className="flex items-center space-x-3 text-start">
               <div className="flex flex-col">
-                <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{user?.fullName || 'Admin User'}</span>
+                <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{user?.fullName || t('roles.Admin')}</span>
                 <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider font-sans">
-                  {user?.role === 'SuperAdmin' ? 'Super Admin' : 'System Admin'}
+                  {user?.role === 'SuperAdmin' ? t('roles.SuperAdmin') : t('admin.systemAdmin')}
                 </span>
               </div>
               <div className="h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-950/65 border border-blue-200 dark:border-blue-800/30 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-sm shadow-sm">
@@ -244,7 +204,7 @@ export default function AdminLayout() {
         </header>
 
         {/* WORKSPACE CONTENT BODY */}
-        <main className="flex-1 overflow-y-auto bg-[#f8fafc] dark:bg-[#070d19] p-8 text-left transition-colors duration-300">
+        <main className="flex-1 overflow-y-auto bg-[#f8fafc] dark:bg-[#070d19] p-8 text-start transition-colors duration-300">
           <Outlet />
         </main>
       </div>

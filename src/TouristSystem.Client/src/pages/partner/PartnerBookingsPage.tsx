@@ -12,7 +12,7 @@ const STATUSES = ['Pending', 'Confirmed', 'Completed', 'Cancelled', 'Expired'];
 const PAGE_SIZE = 20;
 
 export default function PartnerBookingsPage() {
-  const { t, formatDate, formatCurrency } = useTranslation();
+  const { t, tp, tc, isRtl, formatDate, formatCurrency } = useTranslation();
 
   const [filters, setFilters] = useState<IPartnerBookingFilters>({ pageNumber: 1, pageSize: PAGE_SIZE });
   const [searchInput, setSearchInput] = useState('');
@@ -109,8 +109,8 @@ export default function PartnerBookingsPage() {
       {/* Filters */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-white dark:bg-[#0d1627] border border-gray-100 dark:border-slate-800/40 rounded-2xl p-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <input value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t('partner.searchGuest', 'Guest name or email')} className={`${inputClass} pl-9`} />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <input value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t('partner.searchGuest', 'Guest name or email')} className={`${inputClass} ps-9`} />
         </div>
         <select value={filters.status ?? ''} onChange={(e) => setFilter({ status: e.target.value || undefined })} className={inputClass}>
           <option value="">{t('partner.allStatuses', 'All statuses')}</option>
@@ -136,12 +136,12 @@ export default function PartnerBookingsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wider text-gray-400 border-b border-gray-100 dark:border-slate-800">
+                <tr className="text-start text-[11px] uppercase tracking-wider text-gray-400 border-b border-gray-100 dark:border-slate-800">
                   <th className="px-4 py-3">{t('partner.col.guest', 'Guest')}</th>
                   <th className="px-4 py-3">{t('partner.col.listing', 'Listing')}</th>
                   <th className="px-4 py-3">{t('partner.col.dates', 'Dates')}</th>
                   <th className="px-4 py-3">{t('partner.col.people', 'People')}</th>
-                  <th className="px-4 py-3 text-right">{t('partner.col.total', 'Total')}</th>
+                  <th className="px-4 py-3 text-end">{t('partner.col.total', 'Total')}</th>
                   <th className="px-4 py-3">{t('partner.col.status', 'Status')}</th>
                   <th className="px-4 py-3" />
                 </tr>
@@ -153,17 +153,17 @@ export default function PartnerBookingsPage() {
                       <p className="font-bold text-gray-800 dark:text-slate-100">{b.travelerName}</p>
                       <p className="text-xs text-gray-500">{b.travelerPhone || b.travelerEmail}</p>
                     </td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-slate-300">{b.listingName}</td>
+                    <td className="px-4 py-3 text-gray-600 dark:text-slate-300">{tc(b.listingName)}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-gray-600 dark:text-slate-300">
-                      {formatDate(b.startDate, { day: 'numeric', month: 'short' })} → {formatDate(b.endDate, { day: 'numeric', month: 'short', year: 'numeric' })}
-                      <span className="block text-xs text-gray-400">{b.nights} {t(b.bookingType === 'Guide' ? 'partner.days' : 'partner.nights', b.bookingType === 'Guide' ? 'days' : 'nights')}</span>
+                      {formatDate(b.startDate, { day: 'numeric', month: 'short' })} – {formatDate(b.endDate, { day: 'numeric', month: 'short', year: 'numeric' })}
+                      <span className="block text-xs text-gray-400">{tp(b.bookingType === 'Guide' ? 'partner.dayCount' : 'partner.nightCount', b.nights)}</span>
                     </td>
                     <td className="px-4 py-3 text-gray-600 dark:text-slate-300">
                       {b.guestsCount}{b.quantity > 1 ? ` · ×${b.quantity}` : ''}
                     </td>
-                    <td className="px-4 py-3 text-right font-bold text-gray-800 dark:text-slate-100 whitespace-nowrap">{formatCurrency(b.totalPrice)}</td>
+                    <td className="px-4 py-3 text-end font-bold text-gray-800 dark:text-slate-100 whitespace-nowrap">{formatCurrency(b.totalPrice)}</td>
                     <td className="px-4 py-3"><StatusBadge status={b.status} noShow={b.isNoShow} /></td>
-                    <td className="px-4 py-3 text-right"><Eye className="h-4 w-4 text-gray-400 inline" /></td>
+                    <td className="px-4 py-3 text-end"><Eye className="h-4 w-4 text-gray-400 inline" /></td>
                   </tr>
                 ))}
               </tbody>
@@ -175,8 +175,8 @@ export default function PartnerBookingsPage() {
           <div className="flex items-center justify-between px-4 py-3 border-t border-gray-100 dark:border-slate-800 text-sm text-gray-500">
             <span>{t('partner.pageOf', 'Page')} {result.pageNumber} / {result.totalPages} · {result.totalCount}</span>
             <div className="flex gap-2">
-              <button disabled={result.pageNumber <= 1} onClick={() => setFilters((f) => ({ ...f, pageNumber: (f.pageNumber ?? 1) - 1 }))} className="p-2 rounded-lg border border-gray-200 dark:border-slate-700 disabled:opacity-40"><ChevronLeft className="h-4 w-4" /></button>
-              <button disabled={result.pageNumber >= result.totalPages} onClick={() => setFilters((f) => ({ ...f, pageNumber: (f.pageNumber ?? 1) + 1 }))} className="p-2 rounded-lg border border-gray-200 dark:border-slate-700 disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button>
+              <button disabled={result.pageNumber <= 1} onClick={() => setFilters((f) => ({ ...f, pageNumber: (f.pageNumber ?? 1) - 1 }))} className="p-2 rounded-lg border border-gray-200 dark:border-slate-700 disabled:opacity-40"><ChevronLeft className="rtl:-scale-x-100 h-4 w-4" /></button>
+              <button disabled={result.pageNumber >= result.totalPages} onClick={() => setFilters((f) => ({ ...f, pageNumber: (f.pageNumber ?? 1) + 1 }))} className="p-2 rounded-lg border border-gray-200 dark:border-slate-700 disabled:opacity-40"><ChevronRight className="rtl:-scale-x-100 h-4 w-4" /></button>
             </div>
           </div>
         )}
@@ -186,7 +186,7 @@ export default function PartnerBookingsPage() {
       {selectedId && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div className="absolute inset-0 bg-black/50" onClick={() => setSelectedId(null)} />
-          <aside className="relative w-full max-w-md h-full overflow-y-auto bg-white dark:bg-[#0d1627] border-l border-gray-200 dark:border-slate-800 shadow-2xl p-6 text-left">
+          <aside className="relative w-full max-w-md h-full overflow-y-auto bg-white dark:bg-[#0d1627] border-s border-gray-200 dark:border-slate-800 shadow-2xl p-6 text-start">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-extrabold text-gray-900 dark:text-white">{t('partner.bookingDetails', 'Booking details')}</h2>
               <button onClick={() => setSelectedId(null)} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
@@ -211,7 +211,7 @@ export default function PartnerBookingsPage() {
                 <section className="grid grid-cols-2 gap-4 p-4 rounded-xl bg-gray-50 dark:bg-slate-900/60 text-sm">
                   <div className="col-span-2">
                     <p className="text-xs text-gray-400">{t('partner.col.listing', 'Listing')}</p>
-                    <p className="font-semibold text-gray-800 dark:text-slate-100">{detail.listingName}{detail.listingCity ? ` · ${detail.listingCity}` : ''}</p>
+                    <p className="font-semibold text-gray-800 dark:text-slate-100">{tc(detail.listingName)}{detail.listingCity ? ` · ${tc(detail.listingCity)}` : ''}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-400">{t('partner.checkIn', 'From')}</p>
@@ -272,11 +272,11 @@ export default function PartnerBookingsPage() {
                   {detail.history.length === 0 ? (
                     <p className="text-sm text-gray-400">{t('partner.noHistory', 'No status changes yet.')}</p>
                   ) : (
-                    <ol className="space-y-3 border-l-2 border-gray-200 dark:border-slate-800 pl-4">
+                    <ol className="space-y-3 border-s-2 border-gray-200 dark:border-slate-800 ps-4">
                       {detail.history.map((h, i) => (
                         <li key={i} className="text-sm">
                           <p className="font-semibold text-gray-700 dark:text-slate-200">
-                            {t(`partner.status.${h.fromStatus}`, h.fromStatus)} → {t(`partner.status.${h.toStatus}`, h.toStatus)}
+                            {t(`partner.status.${h.fromStatus}`, h.fromStatus)} {isRtl ? '←' : '→'} {t(`partner.status.${h.toStatus}`, h.toStatus)}
                           </p>
                           <p className="text-xs text-gray-400">
                             {formatDate(h.changedAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {h.changedBy === 'System' ? t('partner.system', 'System') : h.changedBy}
@@ -296,7 +296,7 @@ export default function PartnerBookingsPage() {
       <ActionDialog
         open={action !== null}
         title={action ? dialogText[action].title : ''}
-        message={detail ? `${detail.travelerName} · ${detail.listingName} · ${formatDate(detail.startDate)}` : ''}
+        message={detail ? `${detail.travelerName} · ${tc(detail.listingName)} · ${formatDate(detail.startDate)}` : ''}
         confirmLabel={action ? dialogText[action].label : ''}
         danger={action ? dialogText[action].danger : false}
         withReason={action ? dialogText[action].reason : false}

@@ -1,124 +1,93 @@
+import { useCallback, useMemo } from 'react';
 import { useAuthStore } from '../app/store';
-import { translations } from '../app/locale/translations';
+import { getLanguageMeta, isLanguage, DEFAULT_LANGUAGE, type Language } from '../app/locale/types';
+import {
+  translate,
+  translatePlural,
+  translateContent,
+  formatDate as formatDateFor,
+  formatCurrency as formatCurrencyFor,
+  formatNumber as formatNumberFor,
+  formatRelativeTime as formatRelativeTimeFor,
+  localizeField,
+  type TranslationParams,
+  type LocalizedText,
+} from '../app/locale/i18n';
 
-export type Language = 'en' | 'ru' | 'tj';
+export type { Language } from '../app/locale/types';
+export type { TranslationParams, LocalizedText } from '../app/locale/i18n';
 
-// ISO 4217 code (USD, TJS, RUB…) from .env — prices in the database must be stored in this currency
-const CURRENCY = import.meta.env.VITE_CURRENCY || 'USD';
-
+/**
+ * The one translation hook of the app.
+ *
+ *   t('partner.status.Pending')                       → "Pending" / "Ожидает" / "Интизорӣ" / "قيد الانتظار"
+ *   t('partner.welcomeName', { name: user.fullName }) → "Welcome, Ali"
+ *   tp('partner.nightCount', 3)                       → "3 nights" (correct plural form for every language)
+ *   getLocalized(hotel, 'name')                       → translated database text, or the original
+ */
 export function useTranslation() {
-  const lang = useAuthStore((state) => state.lang) as Language;
+  const storedLang = useAuthStore((state) => state.lang);
   const setLang = useAuthStore((state) => state.setLang);
+  // Guard against an unknown value saved by an older version of the app
+  const lang: Language = isLanguage(storedLang) ? storedLang : DEFAULT_LANGUAGE;
+  const meta = getLanguageMeta(lang);
 
-  const t = (key: string, defaultValue?: string): string => {
-    if (!key) return '';
+  const t = useCallback(
+    (key: string, defaultOrParams?: string | TranslationParams, params?: TranslationParams) =>
+      translate(lang, key, defaultOrParams, params),
+    [lang]
+  );
 
-    const keys = key.split('.');
-    
-    // 1. Resolve key in target language dictionary
-    let result: any = translations[lang] || translations['en'];
-    for (const k of keys) {
-      if (result && typeof result === 'object' && k in result) {
-        result = result[k];
-      } else {
-        result = undefined;
-        break;
-      }
-    }
+  const tp = useCallback(
+    (key: string, count: number, params?: TranslationParams) => translatePlural(lang, key, count, params),
+    [lang]
+  );
 
-    if (result !== undefined && typeof result === 'string') {
-      return result;
-    }
+  /** Translation of a database / API text; falls back to the original text. */
+  const tc = useCallback((text: string | null | undefined) => (text ? translateContent(text, lang) ?? text : ''), [lang]);
 
-    // 2. Fallback to English dictionary
-    result = translations['en'];
-    for (const k of keys) {
-      if (result && typeof result === 'object' && k in result) {
-        result = result[k];
-      } else {
-        result = undefined;
-        break;
-      }
-    }
+  const formatDate = useCallback(
+    (date: string | Date | null | undefined, options?: Intl.DateTimeFormatOptions) => formatDateFor(date, lang, options),
+    [lang]
+  );
 
-    if (result !== undefined && typeof result === 'string') {
-      return result;
-    }
+  const formatCurrency = useCallback(
+    (amount: number | null | undefined) => (amount === null || amount === undefined ? '' : formatCurrencyFor(amount, lang)),
+    [lang]
+  );
 
-    // 3. Fallback to root translations mapping directly (flat keys)
-    const flatResult = (translations[lang] as any)?.[key] || (translations['en'] as any)?.[key];
-    if (flatResult !== undefined && typeof flatResult === 'string') {
-      return flatResult;
-    }
+  const formatNumber = useCallback(
+    (num: number | null | undefined, options?: Intl.NumberFormatOptions) =>
+      num === null || num === undefined ? '' : formatNumberFor(num, lang, options),
+    [lang]
+  );
 
-    return defaultValue !== undefined ? defaultValue : key;
-  };
+  const formatRelativeTime = useCallback(
+    (value: number | string | Date) => formatRelativeTimeFor(value, lang),
+    [lang]
+  );
 
-  const formatDate = (date: string | Date | null | undefined, options?: Intl.DateTimeFormatOptions): string => {
-    if (!date) return '';
-    try {
-      const d = new Date(date);
-      // Map 'tj' locale string to standard 'tg' (Tajik BCP-47 identifier)
-      const locale = lang === 'tj' ? 'tg-TJ' : lang === 'ru' ? 'ru-RU' : 'en-US';
-      const defaultOptions: Intl.DateTimeFormatOptions = options || {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      };
-      return new Intl.DateTimeFormat(locale, defaultOptions).format(d);
-    } catch (e) {
-      return String(date);
-    }
-  };
+  const getLocalizedInfo = useCallback((obj: unknown, field: string): LocalizedText => localizeField(obj, field, lang), [lang]);
 
-  const formatCurrency = (amount: number | null | undefined): string => {
-    if (amount === null || amount === undefined) return '';
-    try {
-      const locale = lang === 'tj' ? 'tg-TJ' : lang === 'ru' ? 'ru-RU' : 'en-US';
-      return new Intl.NumberFormat(locale, {
-        style: 'currency',
-        currency: CURRENCY,
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2
-      }).format(amount);
-    } catch (e) {
-      return `${amount} ${CURRENCY}`;
-    }
-  };
+  const getLocalized = useCallback((obj: unknown, field: string): string => localizeField(obj, field, lang).text, [lang]);
 
-  const formatNumber = (num: number | null | undefined): string => {
-    if (num === null || num === undefined) return '';
-    try {
-      const locale = lang === 'tj' ? 'tg-TJ' : lang === 'ru' ? 'ru-RU' : 'en-US';
-      return new Intl.NumberFormat(locale).format(num);
-    } catch (e) {
-      return String(num);
-    }
-  };
-
-  const getLocalized = (obj: any, fieldBase: string): string => {
-    if (!obj) return '';
-
-    // Convert BCP key 'tj' to 'Tj', 'ru' to 'Ru', 'en' to 'En'
-    const suffix = lang === 'en' ? 'En' : lang === 'ru' ? 'Ru' : 'Tj';
-    const localizedKey = `${fieldBase}${suffix}`;
-
-    if (obj[localizedKey] !== undefined && obj[localizedKey] !== null && String(obj[localizedKey]).trim() !== '') {
-      return t(String(obj[localizedKey]), String(obj[localizedKey]));
-    }
-
-    // Fallback to standard base field
-    const fallbackVal = obj[fieldBase] !== undefined && obj[fieldBase] !== null ? String(obj[fieldBase]) : '';
-    return t(fallbackVal, fallbackVal);
-  };
-
-  return {
-    t,
-    lang,
-    setLang,
-    formatDate,
-    formatCurrency,
-    formatNumber,
-    getLocalized
-  };
+  return useMemo(
+    () => ({
+      t,
+      tp,
+      tc,
+      lang,
+      setLang,
+      dir: meta.dir,
+      isRtl: meta.dir === 'rtl',
+      languageMeta: meta,
+      formatDate,
+      formatCurrency,
+      formatNumber,
+      formatRelativeTime,
+      getLocalized,
+      getLocalizedInfo,
+    }),
+    [t, tp, tc, lang, setLang, meta, formatDate, formatCurrency, formatNumber, formatRelativeTime, getLocalized, getLocalizedInfo]
+  );
 }

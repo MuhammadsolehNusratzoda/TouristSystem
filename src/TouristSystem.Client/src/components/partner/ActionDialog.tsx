@@ -35,7 +35,7 @@ export default function ActionDialog({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="w-full max-w-md bg-white dark:bg-[#0d1627] border border-gray-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 text-left">
+      <div className="w-full max-w-md bg-white dark:bg-[#0d1627] border border-gray-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 text-start">
         <div className="flex items-start justify-between gap-4">
           <h3 className="text-lg font-extrabold text-gray-900 dark:text-white">{title}</h3>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-200" aria-label={t('common.cancel', 'Cancel')}>

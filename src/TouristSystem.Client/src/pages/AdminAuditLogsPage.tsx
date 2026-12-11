@@ -25,16 +25,16 @@ export default function AdminAuditLogsPage() {
       </div>
 
       {/* Audit Logs Card Table */}
-      <div className="bg-white dark:bg-[#0d1627] border border-slate-100 dark:border-slate-800/40 rounded-2xl shadow-sm overflow-hidden text-left">
+      <div className="bg-white dark:bg-[#0d1627] border border-slate-100 dark:border-slate-800/40 rounded-2xl shadow-sm overflow-hidden text-start">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-100 dark:divide-slate-800/60 text-sm">
             <thead>
-              <tr className="text-left text-[10px] font-extrabold text-slate-400 uppercase bg-slate-50/40 dark:bg-slate-900/10">
-                <th className="px-6 py-4 rounded-l-xl">{t('admin.logIdHeader', 'Log ID')}</th>
+              <tr className="text-start text-[10px] font-extrabold text-slate-400 uppercase bg-slate-50/40 dark:bg-slate-900/10">
+                <th className="px-6 py-4 rounded-s-xl">{t('admin.logIdHeader', 'Log ID')}</th>
                 <th className="px-6 py-4">{t('admin.cqrsActionHeader', 'Cqrs Action')}</th>
                 <th className="px-6 py-4">{t('admin.targetSchemaHeader', 'Target Schema')}</th>
                 <th className="px-6 py-4">{t('admin.actorIdHeader', 'Actor ID')}</th>
-                <th className="px-6 py-4 text-right rounded-r-xl">{t('admin.timestampHeader', 'Timestamp')}</th>
+                <th className="px-6 py-4 text-end rounded-e-xl">{t('admin.timestampHeader', 'Timestamp')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/40 text-slate-650 dark:text-slate-300">
@@ -55,7 +55,7 @@ export default function AdminAuditLogsPage() {
                     </span>
                   </td>
                   <td className="px-6 py-4 text-xs font-mono text-slate-500 dark:text-slate-400">{log.userId}</td>
-                  <td className="px-6 py-4 text-right text-xs text-slate-450 dark:text-slate-500 font-sans">
+                  <td className="px-6 py-4 text-end text-xs text-slate-450 dark:text-slate-500 font-sans">
                     {formatDate(log.timestamp, { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                   </td>
                 </tr>

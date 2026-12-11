@@ -11,88 +11,20 @@ interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
+  /** Built-in messages are stored as a kind and translated when shown, so they follow language changes. */
+  kind?: 'greeting' | 'error';
 }
 
-const localDict = {
-  en: {
-    title: 'AI Travel Assistant',
-    subtitle: 'TravelBot • Online',
-    placeholder: 'Ask me anything...',
-    clearChat: 'Clear conversation',
-    copied: 'Copied!',
-    voiceNotSupported: 'Speech recognition is not supported in this browser.',
-    voiceListening: 'Listening... Speak now!',
-    aiGreeting: 'Hello! I am your AI Travel Assistant. How can I help you explore Tajikistan today?',
-    suggestedTitle: 'Suggested Questions',
-    ttsOn: 'Text-to-speech enabled',
-    ttsOff: 'Text-to-speech disabled',
-    settingsTitle: 'Voice Settings',
-    voiceSelectLabel: 'Select Voice:',
-    pitchLabel: 'Pitch (Tone):',
-    speedLabel: 'Speed:',
-    noTajikVoiceWarning: '[!] Tajik TTS voice is not installed on your system. A fallback voice will be used.',
-    prompts: [
-      'What are the best places in Dushanbe?',
-      'Find me a hotel under $100',
-      'Recommend restaurants near Iskanderkul',
-      'Plan a 4-day trip in Tajikistan'
-    ]
-  },
-  ru: {
-    title: 'ИИ Помощник по Путешествиям',
-    subtitle: 'TravelBot • В сети',
-    placeholder: 'Спросите меня о чем угодно...',
-    clearChat: 'Очистить историю',
-    copied: 'Скопировано!',
-    voiceNotSupported: 'Распознавание речи не поддерживается в этом браузере.',
-    voiceListening: 'Слушаю... Говорите!',
-    aiGreeting: 'Привет! Я ваш ИИ-помощник по путешествиям. Как я могу помочь вам спланировать поездку по Таджикистану?',
-    suggestedTitle: 'Рекомендуемые вопросы',
-    ttsOn: 'Озвучивание включено',
-    ttsOff: 'Озвучивание выключено',
-    settingsTitle: 'Настройки голоса',
-    voiceSelectLabel: 'Выберите голос:',
-    pitchLabel: 'Высота (Тон):',
-    speedLabel: 'Скорость:',
-    noTajikVoiceWarning: '[!] Таджикский голос не установлен в вашей ОС. Будет использован резервный голос.',
-    prompts: [
-      'Что посмотреть в Душанбе?',
-      'Найди отель дешевле $100',
-      'Рестораны рядом с Искандеркулем',
-      'Составь план поездки на 4 дня'
-    ]
-  },
-  tj: {
-    title: 'Ёвари сайёҳии зеҳни сунъӣ',
-    subtitle: 'TravelBot • Дар хат',
-    placeholder: 'Аз ман дилхоҳ чизро пурсед...',
-    clearChat: 'Тоза кардани сӯҳбат',
-    copied: 'Нусхабардорӣ шуд!',
-    voiceNotSupported: 'Шинохти овоз дар ин браузер дастгирӣ намешавад.',
-    voiceListening: 'Дар ҳоли шунидан... Гӯед!',
-    aiGreeting: 'Салом! Ман ёвари сайёҳии зеҳни сунъии шумо ҳастам. Имрӯз ба шумо барои омӯхтани Тоҷикистон чӣ кӯмак карда метавонам?',
-    suggestedTitle: 'Саволҳои тавсияшаванда',
-    ttsOn: 'Овоздиҳӣ фаъол аст',
-    ttsOff: 'Овоздиҳӣ хомӯш аст',
-    settingsTitle: 'Танзимоти овоз',
-    voiceSelectLabel: 'Интихоби овоз:',
-    pitchLabel: 'Баландии овоз (Тон):',
-    speedLabel: 'Суръат:',
-    noTajikVoiceWarning: '[!] Овози тоҷикӣ дар системаи шумо насб нашудааст. Овози алтернативӣ истифода мешавад.',
-    prompts: [
-      'Ҷойҳои беҳтарин дар Душанбе кадомҳоянд?',
-      'Меҳмонхонаи арзонтар аз $100 пайдо кун',
-      'Ресторанҳо дар наздикии Искандаркӯл',
-      'Нақшаи сафар барои 4 рӯз соз'
-    ]
-  }
-};
+const PROMPT_KEYS = ['assistant.prompts.p1', 'assistant.prompts.p2', 'assistant.prompts.p3', 'assistant.prompts.p4'];
 
 export default function FloatingAssistant() {
   const [isOpen, setIsOpen] = useState(false);
-  const { lang } = useTranslation();
-  const currentLang = (lang === 'ru' || lang === 'tj') ? lang : 'en';
-  const labels = localDict[currentLang];
+  const { t, lang, languageMeta } = useTranslation();
+  // Speech APIs need a full BCP-47 tag
+  const speechLang = lang === 'tj' ? 'tg-TJ' : lang === 'ru' ? 'ru-RU' : lang === 'ar' ? 'ar-SA' : 'en-US';
+  /** Text of a message in the current language (built-in messages are translated on the fly). */
+  const messageText = (m: ChatMessage) =>
+    m.kind === 'greeting' ? t('assistant.greeting') : m.kind === 'error' ? t('assistant.connectFailed') : m.content;
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -141,7 +73,9 @@ export default function FloatingAssistant() {
          v.name.toLowerCase().includes('google русский'))
       );
     } else if (lang === 'tj') {
-      defaultVoice = voices.find(v => v.lang.startsWith('tg') || v.lang.startsWith('tg-TG'));
+      defaultVoice = voices.find(v => v.lang.startsWith('tg'));
+    } else if (lang === 'ar') {
+      defaultVoice = voices.find(v => v.lang.startsWith('ar'));
     } else {
       defaultVoice = voices.find(v => 
         v.lang.startsWith('en') && 
@@ -191,12 +125,13 @@ export default function FloatingAssistant() {
       setMessages([
         {
           role: 'assistant',
-          content: labels.aiGreeting,
+          content: '',
+          kind: 'greeting',
           timestamp: new Date()
         }
       ]);
     }
-  }, [currentLang, messages.length]);
+  }, [messages.length]);
 
 
   // Autoscroll to bottom
@@ -214,7 +149,8 @@ export default function FloatingAssistant() {
     setMessages([
       {
         role: 'assistant',
-        content: labels.aiGreeting,
+        content: '',
+        kind: 'greeting',
         timestamp: new Date()
       }
     ]);
@@ -237,7 +173,7 @@ export default function FloatingAssistant() {
     if (!cleanText) return;
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.lang = lang === 'tj' ? 'tg-TG' : lang === 'ru' ? 'ru-RU' : 'en-US';
+    utterance.lang = speechLang;
 
     // Set voice from dropdown selection
     if (selectedVoiceName) {
@@ -284,7 +220,7 @@ export default function FloatingAssistant() {
 
     // Create history structure for backend
     const apiHistory = messages
-      .filter(m => m.content !== labels.aiGreeting)
+      .filter(m => !m.kind)
       .slice(-8)
       .map(m => ({ role: m.role, content: m.content }));
 
@@ -370,7 +306,8 @@ export default function FloatingAssistant() {
         if (last && last.role === 'assistant') {
           updated[updated.length - 1] = {
             ...last,
-            content: '[!] Sorry, an error occurred while streaming response. Please try again.'
+            content: '',
+            kind: 'error'
           };
         }
         return updated;
@@ -390,7 +327,7 @@ export default function FloatingAssistant() {
   const handleMicrophoneClick = () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert(labels.voiceNotSupported);
+      alert(t('assistant.voiceNotSupported'));
       return;
     }
 
@@ -400,7 +337,7 @@ export default function FloatingAssistant() {
     }
 
     const recognition = new SpeechRecognition();
-    recognition.lang = lang === 'tj' ? 'tg-TG' : lang === 'ru' ? 'ru-RU' : 'en-US';
+    recognition.lang = speechLang;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
 
@@ -432,7 +369,7 @@ export default function FloatingAssistant() {
   };
 
   // Check if a Tajik TTS voice is available on this system
-  const hasTajikVoice = voices.some(v => v.lang.startsWith('tg') || v.lang.startsWith('tg-TG'));
+  const hasVoiceForLanguage = voices.length === 0 || voices.some(v => v.lang.toLowerCase().startsWith(languageMeta.htmlLang));
 
   // Basic Markdown parser for formatting message strings
   const renderFormattedContent = (text: string) => {
@@ -455,7 +392,7 @@ export default function FloatingAssistant() {
       if (line.startsWith('• ') || line.startsWith('  • ') || line.startsWith('* ') || line.startsWith('  * ') || line.startsWith('- ') || line.startsWith('  - ')) {
         const cleanLine = line.replace(/^(\s*[•\*\-]\s*)/, '');
         return (
-          <ul key={lineIdx} className="list-disc list-inside ml-3 my-0.5 text-slate-350 text-[13px]">
+          <ul key={lineIdx} className="list-disc list-inside ms-3 my-0.5 text-slate-350 text-[13px]">
             <li>{parseInlineMarkdown(cleanLine)}</li>
           </ul>
         );
@@ -465,7 +402,7 @@ export default function FloatingAssistant() {
       const numListMatch = line.match(/^(\s*\d+\.\s*)(.*)/);
       if (numListMatch) {
         return (
-          <ol key={lineIdx} className="list-decimal list-inside ml-3 my-0.5 text-slate-350 text-[13px]">
+          <ol key={lineIdx} className="list-decimal list-inside ms-3 my-0.5 text-slate-350 text-[13px]">
             <li>{parseInlineMarkdown(numListMatch[2])}</li>
           </ol>
         );
@@ -495,8 +432,8 @@ export default function FloatingAssistant() {
       {/* Floating Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-24 md:bottom-6 right-6 z-50 w-14 h-14 bg-gradient-to-tr from-blue-600 via-sky-500 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-full flex items-center justify-center shadow-2xl shadow-blue-500/30 hover:scale-110 active:scale-95 transition-all cursor-pointer focus:outline-none border border-white/10"
-        title={labels.title}
+        className="fixed bottom-24 md:bottom-6 end-6 z-50 w-14 h-14 bg-gradient-to-tr from-blue-600 via-sky-500 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-full flex items-center justify-center shadow-2xl shadow-blue-500/30 hover:scale-110 active:scale-95 transition-all cursor-pointer focus:outline-none border border-white/10"
+        title={t('assistant.title')}
       >
         <AnimatePresence mode="wait">
           {isOpen ? (
@@ -519,7 +456,7 @@ export default function FloatingAssistant() {
               className="relative"
             >
               <MessageSquare className="h-6 w-6 text-white" />
-              <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-green-500 border-2 border-slate-950 rounded-full animate-pulse" />
+              <span className="absolute -top-1.5 -end-1.5 w-3.5 h-3.5 bg-green-500 border-2 border-slate-950 rounded-full animate-pulse" />
             </motion.div>
           )}
         </AnimatePresence>
@@ -533,7 +470,7 @@ export default function FloatingAssistant() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 50 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="fixed bottom-0 right-0 w-full h-full sm:bottom-24 sm:right-6 sm:w-[400px] sm:h-[580px] z-50 sm:rounded-[28px] overflow-hidden flex flex-col bg-slate-950/90 sm:bg-slate-950/85 sm:border border-slate-800/80 backdrop-blur-2xl shadow-2xl transform origin-bottom-right"
+            className="fixed bottom-0 end-0 w-full h-full sm:bottom-24 sm:end-6 sm:w-[400px] sm:h-[580px] z-50 sm:rounded-[28px] overflow-hidden flex flex-col bg-slate-950/90 sm:bg-slate-950/85 sm:border border-slate-800/80 backdrop-blur-2xl shadow-2xl transform origin-bottom-right"
           >
 
             {/* Header */}
@@ -541,13 +478,13 @@ export default function FloatingAssistant() {
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-2xl bg-blue-600/30 border border-blue-500/40 flex items-center justify-center relative">
                   <Bot className="h-5 w-5 text-sky-400" />
-                  <Sparkles className="absolute -top-1 -right-1 h-3 w-3 text-sky-300 animate-pulse" />
+                  <Sparkles className="absolute -top-1 -end-1 h-3 w-3 text-sky-300 animate-pulse" />
                 </div>
-                <div className="text-left">
-                  <h3 className="text-sm font-bold text-white leading-tight">{labels.title}</h3>
+                <div className="text-start">
+                  <h3 className="text-sm font-bold text-white leading-tight">{t('assistant.title')}</h3>
                   <span className="text-[10px] text-sky-400 flex items-center">
-                    <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5 animate-ping" />
-                    {labels.subtitle}
+                    <span className="w-1.5 h-1.5 bg-green-500 rounded-full me-1.5 animate-ping" />
+                    {t('assistant.subtitle')}
                   </span>
                 </div>
               </div>
@@ -558,7 +495,7 @@ export default function FloatingAssistant() {
                   className={`p-2 rounded-xl border-none bg-transparent transition-colors cursor-pointer ${
                     speakEnabled ? 'text-green-400 hover:text-green-300' : 'text-slate-400 hover:text-white'
                   }`}
-                  title={speakEnabled ? labels.ttsOn : labels.ttsOff}
+                  title={speakEnabled ? t('assistant.ttsOn') : t('assistant.ttsOff')}
                 >
                   {speakEnabled ? <Volume2 className="h-4.5 w-4.5 animate-bounce" /> : <VolumeX className="h-4.5 w-4.5" />}
                 </button>
@@ -568,14 +505,14 @@ export default function FloatingAssistant() {
                   className={`p-2 rounded-xl border-none bg-transparent transition-colors cursor-pointer ${
                     settingsOpen ? 'text-blue-400 hover:text-blue-300' : 'text-slate-400 hover:text-white'
                   }`}
-                  title={labels.settingsTitle}
+                  title={t('assistant.settingsTitle')}
                 >
                   <Settings className="h-4.5 w-4.5" />
                 </button>
                 <button
                   onClick={handleClearConversation}
                   className="p-2 hover:bg-slate-800/60 rounded-xl text-slate-400 hover:text-red-400 transition-colors cursor-pointer border-none bg-transparent"
-                  title={labels.clearChat}
+                  title={t('assistant.clearChat')}
                 >
                   <Trash2 className="h-4.5 w-4.5" />
                 </button>
@@ -595,20 +532,20 @@ export default function FloatingAssistant() {
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: 'auto', opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  className="bg-slate-900/90 border-b border-slate-800/50 p-4 space-y-3 text-left overflow-hidden text-xs text-slate-350"
+                  className="bg-slate-900/90 border-b border-slate-800/50 p-4 space-y-3 text-start overflow-hidden text-xs text-slate-350"
                 >
-                  <h4 className="font-bold text-white mb-2">{labels.settingsTitle}</h4>
+                  <h4 className="font-bold text-white mb-2">{t('assistant.settingsTitle')}</h4>
                   
                   {/* Tajik voice warning */}
-                  {lang === 'tj' && !hasTajikVoice && (
+                  {!hasVoiceForLanguage && (
                     <p className="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/30 p-2 rounded-xl">
-                      {labels.noTajikVoiceWarning}
+                      {t('assistant.noVoiceWarning')}
                     </p>
                   )}
 
                   {/* Voice Selector */}
                   <div className="space-y-1">
-                    <label className="block text-slate-400">{labels.voiceSelectLabel}</label>
+                    <label className="block text-slate-400">{t('assistant.voiceSelectLabel')}</label>
                     <select
                       value={selectedVoiceName}
                       onChange={(e) => setSelectedVoiceName(e.target.value)}
@@ -625,7 +562,7 @@ export default function FloatingAssistant() {
                   {/* Pitch and Speed sliders */}
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="block text-slate-400">{labels.pitchLabel} {pitch.toFixed(2)}</label>
+                      <label className="block text-slate-400">{t('assistant.pitchLabel')} {pitch.toFixed(2)}</label>
                       <input
                         type="range"
                         min="0.5"
@@ -637,7 +574,7 @@ export default function FloatingAssistant() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-slate-400">{labels.speedLabel} {rate.toFixed(2)}</label>
+                      <label className="block text-slate-400">{t('assistant.speedLabel')} {rate.toFixed(2)}</label>
                       <input
                         type="range"
                         min="0.5"
@@ -668,10 +605,10 @@ export default function FloatingAssistant() {
                   
                   <div className="relative group">
                     <div
-                      className={`p-3 rounded-2xl text-left ${
+                      className={`p-3 rounded-2xl text-start ${
                         msg.role === 'user'
-                          ? 'bg-blue-600 text-white rounded-tr-none'
-                          : 'bg-slate-900/60 border border-slate-800/50 text-slate-200 rounded-tl-none'
+                          ? 'bg-blue-600 text-white rounded-se-none'
+                          : 'bg-slate-900/60 border border-slate-800/50 text-slate-200 rounded-ss-none'
                       }`}
                     >
                       {msg.role === 'assistant' && msg.content === '' && isLoading ? (
@@ -681,24 +618,26 @@ export default function FloatingAssistant() {
                           <span className="w-1.5 h-1.5 bg-sky-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                         </div>
                       ) : (
-                        renderFormattedContent(msg.content)
+                        renderFormattedContent(messageText(msg))
                       )}
                     </div>
 
                     {/* Copy and Play action triggers */}
-                    {msg.role === 'assistant' && msg.content !== '' && (
-                      <div className="absolute right-2 -bottom-6 opacity-0 group-hover:opacity-100 transition-opacity flex items-center space-x-1 z-10">
+                    {msg.role === 'assistant' && messageText(msg) !== '' && (
+                      <div className="absolute end-2 -bottom-6 opacity-0 group-hover:opacity-100 transition-opacity flex items-center space-x-1 z-10">
                         <button
-                          onClick={() => speakText(msg.content)}
+                          onClick={() => speakText(messageText(msg))}
                           className="p-1 bg-slate-950 border border-slate-800 rounded-md text-slate-400 hover:text-white cursor-pointer bg-transparent"
-                          title="Speak message"
+                          title={t('assistant.speakMessage')}
+                          aria-label={t('assistant.speakMessage')}
                         >
                           <Volume2 className="h-3 w-3" />
                         </button>
                         <button
-                          onClick={() => handleCopyMessage(msg.content, index)}
+                          onClick={() => handleCopyMessage(messageText(msg), index)}
                           className="p-1 bg-slate-950 border border-slate-800 rounded-md text-slate-400 hover:text-white cursor-pointer bg-transparent"
-                          title="Copy message"
+                          title={t('assistant.copyMessage')}
+                          aria-label={t('assistant.copyMessage')}
                         >
                           {copiedId === index ? <Check className="h-3 w-3 text-green-400" /> : <Copy className="h-3 w-3" />}
                         </button>
@@ -718,14 +657,14 @@ export default function FloatingAssistant() {
 
             {/* Suggested prompts (Chips) */}
             {messages.length === 1 && (
-              <div className="px-4 pb-3 text-left">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-2">{labels.suggestedTitle}</span>
+              <div className="px-4 pb-3 text-start">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-2">{t('assistant.suggestedTitle')}</span>
                 <div className="flex flex-wrap gap-2">
-                  {labels.prompts.map((p, i) => (
+                  {PROMPT_KEYS.map((key) => t(key)).map((p, i) => (
                     <button
                       key={i}
                       onClick={() => handleSendMessage(p)}
-                      className="text-xs bg-slate-900 hover:bg-blue-600/10 border border-slate-800 hover:border-blue-500/30 text-slate-350 hover:text-white px-3.5 py-1.5 rounded-full transition-all text-left cursor-pointer border-none"
+                      className="text-xs bg-slate-900 hover:bg-blue-600/10 border border-slate-800 hover:border-blue-500/30 text-slate-350 hover:text-white px-3.5 py-1.5 rounded-full transition-all text-start cursor-pointer border-none"
                     >
                       {p}
                     </button>
@@ -749,17 +688,18 @@ export default function FloatingAssistant() {
                     type="text"
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
-                    placeholder={labels.placeholder}
-                    className="w-full bg-slate-950/70 border border-slate-800 rounded-full pl-4 pr-10 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500/80 transition-colors"
+                    placeholder={t('assistant.placeholder')}
+                    className="w-full bg-slate-950/70 border border-slate-800 rounded-full ps-4 pe-10 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500/80 transition-colors"
                     disabled={isLoading}
                   />
                   <button
                     type="button"
                     onClick={handleMicrophoneClick}
-                    className={`absolute right-3.5 p-1 rounded-full cursor-pointer hover:bg-slate-800 transition-colors bg-transparent border-none ${
+                    className={`absolute end-3.5 p-1 rounded-full cursor-pointer hover:bg-slate-800 transition-colors bg-transparent border-none ${
                       isListening ? 'text-red-500 animate-pulse' : 'text-slate-400 hover:text-white'
                     }`}
-                    title={isListening ? labels.voiceListening : 'Voice message (Click to speak)'}
+                    title={isListening ? t('assistant.voiceListening') : t('assistant.voiceMessage')}
+                    aria-label={isListening ? t('assistant.voiceListening') : t('assistant.voiceMessage')}
                   >
                     <Mic className="h-4.5 w-4.5" />
                   </button>

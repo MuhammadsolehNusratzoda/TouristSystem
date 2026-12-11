@@ -106,7 +106,7 @@ export default function ProfilePage() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow w-full bg-slate-950 text-slate-100">
       <div className="bg-slate-900/40 border border-slate-900/60 rounded-[28px] p-8 shadow-xl backdrop-blur-xl">
-        <div className="border-b border-slate-800/60 pb-6 mb-8 text-left">
+        <div className="border-b border-slate-800/60 pb-6 mb-8 text-start">
           <h2 className="text-3xl font-extrabold text-white tracking-tight">{t('profile.title', 'Profile Settings')}</h2>
           <p className="mt-1 text-sm text-slate-400 font-light">{t('profile.subtitle', 'Manage your private details and contact channels.')}</p>
         </div>
@@ -152,7 +152,7 @@ export default function ProfilePage() {
           </div>
 
           {/* Photo controls */}
-          <div className="flex flex-col gap-3 text-left justify-center pt-2">
+          <div className="flex flex-col gap-3 text-start justify-center pt-2">
             <p className="text-sm font-semibold text-white">{t('profile.profilePhoto', 'Profile Photo')}</p>
             <p className="text-xs text-slate-400 max-w-xs">{t('profile.photoHint', 'Upload a JPEG, PNG, GIF, or WebP image. Max 5 MB.')}</p>
 
@@ -200,65 +200,65 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-6 text-left">
+        <form onSubmit={handleSave} className="space-y-6 text-start">
           <div>
-            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-2">{t('auth.email', 'Email Address')}</label>
+            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-2">{t('auth.email', 'Email Address')}</label>
             <div className="relative rounded-2xl">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <div className="absolute inset-y-0 start-0 ps-4 flex items-center pointer-events-none">
                 <Mail className="h-5 w-5 text-slate-500" />
               </div>
               <input
                 type="email"
                 disabled
                 value={user.email}
-                className="block w-full pl-12 pr-4 py-3 border border-slate-900 bg-slate-950/60 rounded-2xl text-sm text-slate-500 focus:outline-none"
+                className="block w-full ps-12 pe-4 py-3 border border-slate-900 bg-slate-950/60 rounded-2xl text-sm text-slate-500 focus:outline-none"
               />
             </div>
-            <p className="mt-1 text-[11px] text-slate-500 ml-2">{t('profile.emailNote', 'Email addresses are verified and cannot be changed.')}</p>
+            <p className="mt-1 text-[11px] text-slate-500 ms-2">{t('profile.emailNote', 'Email addresses are verified and cannot be changed.')}</p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-2">{t('profile.systemRole', 'System Role')}</label>
+            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-2">{t('profile.systemRole', 'System Role')}</label>
             <div className="relative rounded-2xl">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <div className="absolute inset-y-0 start-0 ps-4 flex items-center pointer-events-none">
                 <Shield className="h-5 w-5 text-slate-500" />
               </div>
               <input
                 type="text"
                 disabled
                 value={t(`roles.${user.role}`, user.role)}
-                className="block w-full pl-12 pr-4 py-3 border border-slate-900 bg-slate-950/60 rounded-2xl text-sm text-slate-500 focus:outline-none"
+                className="block w-full ps-12 pe-4 py-3 border border-slate-900 bg-slate-950/60 rounded-2xl text-sm text-slate-500 focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-2">{t('auth.fullName', 'Full Name')}</label>
+            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-2">{t('auth.fullName', 'Full Name')}</label>
             <div className="relative rounded-2xl">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <div className="absolute inset-y-0 start-0 ps-4 flex items-center pointer-events-none">
                 <User className="h-5 w-5 text-slate-500" />
               </div>
               <input
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="block w-full pl-12 pr-4 py-3 border border-slate-800 bg-slate-950 text-slate-100 rounded-2xl text-sm focus:outline-none focus:border-blue-500 transition-colors"
+                className="block w-full ps-12 pe-4 py-3 border border-slate-800 bg-slate-950 text-slate-100 rounded-2xl text-sm focus:outline-none focus:border-blue-500 transition-colors"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-2">{t('auth.phoneNumber', 'Phone Number')}</label>
+            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-2">{t('auth.phoneNumber', 'Phone Number')}</label>
             <div className="relative rounded-2xl">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <div className="absolute inset-y-0 start-0 ps-4 flex items-center pointer-events-none">
                 <Phone className="h-5 w-5 text-slate-500" />
               </div>
               <input
                 type="text"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
-                className="block w-full pl-12 pr-4 py-3 border border-slate-800 bg-slate-950 text-slate-100 rounded-2xl text-sm focus:outline-none focus:border-blue-500 transition-colors"
+                className="block w-full ps-12 pe-4 py-3 border border-slate-800 bg-slate-950 text-slate-100 rounded-2xl text-sm focus:outline-none focus:border-blue-500 transition-colors"
               />
             </div>
           </div>

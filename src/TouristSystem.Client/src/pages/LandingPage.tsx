@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../hooks/useTranslation';
+import LocalizedText from '../components/common/LocalizedText';
 import { api } from '../services/api';
 import ErrorState from '../components/common/ErrorState';
 import type { IPlace } from '../types';
@@ -11,43 +12,43 @@ import TajikistanRouteMap from '../components/TajikistanRouteMap';
 const HERO_BACKGROUNDS = [
   {
     src: 'https://upload.wikimedia.org/wikipedia/commons/f/f1/Dushanbe_center_from_above.jpg',
-    alt: 'Aerial view of central Dushanbe, with the Ismoil Somoni monument, Dousti Square and the Dushanbe Flagpole'
+    altKey: 'hero.bg.dushanbe'
   },
   {
     src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Flag_of_Tajikistan.svg/3840px-Flag_of_Tajikistan.svg.png',
-    alt: 'The flag of Tajikistan'
+    altKey: 'hero.bg.flag'
   },
   {
     src: 'https://upload.wikimedia.org/wikipedia/commons/3/39/Hisor_Fortress_%2817230862984%29.jpg',
-    alt: 'The twin-towered gate of Hisor Fortress near Dushanbe, Tajikistan'
+    altKey: 'hero.bg.hisor'
   },
   {
     src: 'https://upload.wikimedia.org/wikipedia/commons/3/3b/Pamir_Mountains%2C_Tajikistan%2C_06-04-2008.jpg',
-    alt: 'The Pamir Mountains, Tajikistan'
+    altKey: 'hero.bg.pamir'
   },
   {
     src: 'https://upload.wikimedia.org/wikipedia/commons/9/9f/Emblem_of_Tajikistan.svg',
-    alt: 'The state emblem of Tajikistan'
+    altKey: 'hero.bg.emblem'
   },
   {
     src: 'https://upload.wikimedia.org/wikipedia/commons/5/5e/Remains_of_the_Khujand_Fortress.jpg',
-    alt: 'The historic Khujand Fortress, Tajikistan'
+    altKey: 'hero.bg.khujand'
   },
   {
     src: 'https://upload.wikimedia.org/wikipedia/commons/2/23/Iskander-kul%2C_Tajikistan.JPG',
-    alt: 'Lake Iskanderkul in the Fann Mountains, Tajikistan'
+    altKey: 'hero.bg.iskanderkul'
   },
   {
     src: 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Hulbuk_Fort_in_Pingan%2C_Tajikistan.jpg',
-    alt: 'The Hulbuk Fortress, Khatlon Region, Tajikistan'
+    altKey: 'hero.bg.hulbuk'
   },
   {
     src: 'https://upload.wikimedia.org/wikipedia/commons/5/5f/Kurutob_Tajikistan.JPG',
-    alt: 'Qurutob, a traditional Tajik dish'
+    altKey: 'hero.bg.qurutob'
   },
   {
     src: 'https://upload.wikimedia.org/wikipedia/commons/8/80/Sharik_toraq.jpg',
-    alt: 'Qurut, traditional dried yogurt balls'
+    altKey: 'hero.bg.qurut'
   }
 ];
 
@@ -61,8 +62,8 @@ export default function LandingPage() {
     }, 6000);
     return () => clearInterval(id);
   }, []);
-  const { t, getLocalized, formatNumber } = useTranslation();
-  const [stats, setStats] = useState({ attractions: 120, hotels: 350, restaurants: 75, cities: 25, visitors: '15K+' });
+  const { t, tc, getLocalized, formatNumber, formatCurrency } = useTranslation();
+  const [stats, setStats] = useState({ attractions: 120, hotels: 350, restaurants: 75, cities: 25, visitors: 15 /* thousands */ });
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [popularPlaces, setPopularPlaces] = useState<IPlace[]>([]);
   const [featuredHotels, setFeaturedHotels] = useState<any[]>([]);
@@ -99,7 +100,7 @@ export default function LandingPage() {
         hotels: Math.max(350, dbHotels.length * 12),
         restaurants: Math.max(75, dbRestaurants.length * 15),
         cities: 25,
-        visitors: '15K+'
+        visitors: 15 /* thousands */
       });
 
       setPopularPlaces(dbPlaces.slice(0, 3));
@@ -141,19 +142,19 @@ export default function LandingPage() {
   const testimonials = [
     {
       name: 'Elena Rostova',
-      role: 'Adventure Photographer',
+      roleKey: 'testimonials.roles.elena',
       avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&h=120&q=80',
       commentKey: 'testimonials.elena'
     },
     {
       name: 'James Wilson',
-      role: 'Trekker & Travel Blogger',
+      roleKey: 'testimonials.roles.james',
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80',
       commentKey: 'testimonials.james'
     },
     {
       name: 'Mirzo Aliev',
-      role: 'Cultural Historian',
+      roleKey: 'testimonials.roles.mirzo',
       avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80',
       commentKey: 'testimonials.mirzo'
     }
@@ -163,14 +164,14 @@ export default function LandingPage() {
     {
       titleKey: 'events.nowruz.title',
       dateKey: 'events.nowruz.date',
-      location: 'Dushanbe & Khujand',
+      locationKey: 'events.nowruz.location',
       image: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=600&q=80',
       descriptionKey: 'events.nowruz.description'
     },
     {
       titleKey: 'events.roof.title',
       dateKey: 'events.roof.date',
-      location: 'Khorog, Pamir',
+      locationKey: 'events.roof.location',
       image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80',
       descriptionKey: 'events.roof.description'
     }
@@ -185,7 +186,7 @@ export default function LandingPage() {
             <motion.img
               key={HERO_BACKGROUNDS[heroBgIndex].src}
               src={HERO_BACKGROUNDS[heroBgIndex].src}
-              alt={HERO_BACKGROUNDS[heroBgIndex].alt}
+              alt={t(HERO_BACKGROUNDS[heroBgIndex].altKey)}
               initial={{ opacity: 0, scale: 1.05 }}
               animate={{ opacity: 1, scale: 1.15 }}
               exit={{ opacity: 0 }}
@@ -228,7 +229,7 @@ export default function LandingPage() {
               className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium px-8 py-3.5 rounded-full shadow-lg shadow-blue-500/20 hover:scale-105 transition-all flex items-center justify-center space-x-2"
             >
               <span>{t('hero.placesCategory', 'Places & Sights')}</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="rtl:-scale-x-100 h-4 w-4" />
             </Link>
             <button
               onClick={() => setIsVideoModalOpen(true)}
@@ -246,36 +247,37 @@ export default function LandingPage() {
             className="max-w-4xl mx-auto bg-slate-900/60 border border-slate-800/80 p-4 sm:p-5 rounded-3xl shadow-2xl backdrop-blur-xl"
           >
             <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
-              <div className="relative text-left">
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5 ml-3">{t('hero.searchLabel', 'Where to go')}</label>
+              <div className="relative text-start">
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5 ms-3">{t('hero.searchLabel', 'Where to go')}</label>
                 <div className="relative flex items-center">
-                  <MapPin className="absolute left-3.5 h-4 w-4 text-slate-500 pointer-events-none" />
+                  <MapPin className="absolute start-3.5 h-4 w-4 text-slate-500 pointer-events-none" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={t('hero.searchPlaceholder', 'Try: Hisor, Lakes...')}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-10 pr-10 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-2xl ps-10 pe-10 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
                   />
                   <button
                     type="button"
                     onClick={triggerVoiceSearch}
-                    className="absolute right-3.5 p-1 bg-transparent border-none text-slate-400 hover:text-white cursor-pointer transition-colors"
-                    title="Voice search (AI Assistant)"
+                    className="absolute end-3.5 p-1 bg-transparent border-none text-slate-400 hover:text-white cursor-pointer transition-colors"
+                    title={t('hero.voiceSearch')}
+                    aria-label={t('hero.voiceSearch')}
                   >
                     <Mic className="h-4.5 w-4.5" />
                   </button>
                 </div>
               </div>
 
-              <div className="relative text-left">
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5 ml-3">{t('hero.cityLabel', 'City')}</label>
+              <div className="relative text-start">
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5 ms-3">{t('hero.cityLabel', 'City')}</label>
                 <div className="relative">
-                  <Navigation className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-500 pointer-events-none" />
+                  <Navigation className="absolute start-3.5 top-3.5 h-4 w-4 text-slate-500 pointer-events-none" />
                   <select
                     value={searchCity}
                     onChange={(e) => setSearchCity(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-10 pr-3 py-3.5 text-sm text-slate-100 focus:outline-none focus:border-blue-500 cursor-pointer"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-2xl ps-10 pe-3 py-3.5 text-sm text-slate-100 focus:outline-none focus:border-blue-500 cursor-pointer"
                   >
                     <option value="">{t('common.allCities')}</option>
                     <option value="Dushanbe">{t('Dushanbe')}</option>
@@ -287,14 +289,14 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="relative text-left">
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5 ml-3">{t('hero.categoryLabel', 'Category')}</label>
+              <div className="relative text-start">
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5 ms-3">{t('hero.categoryLabel', 'Category')}</label>
                 <div className="relative">
-                  <Compass className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-500 pointer-events-none" />
+                  <Compass className="absolute start-3.5 top-3.5 h-4 w-4 text-slate-500 pointer-events-none" />
                   <select
                     value={searchCategory}
                     onChange={(e) => setSearchCategory(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-10 pr-3 py-3.5 text-sm text-slate-100 focus:outline-none focus:border-blue-500 cursor-pointer"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-2xl ps-10 pe-3 py-3.5 text-sm text-slate-100 focus:outline-none focus:border-blue-500 cursor-pointer"
                   >
                     <option value="">{t('common.allCategories', 'All Categories')}</option>
                     <option value="Mountains">{t('categories.Mountains', 'Mountains')}</option>
@@ -306,7 +308,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="text-left pt-2 sm:pt-5">
+              <div className="text-start pt-2 sm:pt-5">
                 <button
                   type="submit"
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-blue-600/10 hover:scale-[1.02] active:scale-[0.97] transition-all flex items-center justify-center space-x-2 cursor-pointer border-none"
@@ -319,7 +321,7 @@ export default function LandingPage() {
 
             {/* Suggestions tags */}
             <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-[11px] pt-3.5 border-t border-slate-800/40">
-              <span className="text-slate-500 font-bold uppercase tracking-wider mr-1.5">{t('common.suggestions', 'Suggestions')}:</span>
+              <span className="text-slate-500 font-bold uppercase tracking-wider me-1.5">{t('common.suggestions')}</span>
               {['Hisor Fortress', 'Iskanderkul Lake', 'Seven Lakes', 'Kokhi Navruz'].map((tag) => (
                 <button
                   key={tag}
@@ -327,7 +329,7 @@ export default function LandingPage() {
                   onClick={() => setSearchQuery(tag)}
                   className="bg-slate-950/60 hover:bg-slate-900 border border-slate-800/60 hover:border-blue-500/50 text-slate-350 hover:text-white px-3 py-1 rounded-full transition-all cursor-pointer font-medium"
                 >
-                  {tag}
+                  {tc(tag)}
                 </button>
               ))}
             </div>
@@ -344,7 +346,7 @@ export default function LandingPage() {
               { value: `${formatNumber(stats.hotels)}+`, label: t('navbar.hotels') },
               { value: `${formatNumber(stats.restaurants)}+`, label: t('navbar.restaurants') },
               { value: `${formatNumber(stats.cities)}`, label: t('navbar.cities', 'Cities') },
-              { value: stats.visitors, label: t('navbar.visitors', 'Visitors') },
+              { value: t('common.thousandsPlus', { count: stats.visitors }), label: t('navbar.visitors', 'Visitors') },
             ].map((stat, i) => (
               <div key={i} className="p-6 bg-slate-900/40 border border-slate-900/60 rounded-3xl backdrop-blur-xs hover:border-slate-800 transition-colors text-slate-100">
                 <div className="text-3xl sm:text-4xl font-extrabold text-blue-500 dark:text-sky-400 mb-2">{stat.value}</div>
@@ -393,7 +395,7 @@ export default function LandingPage() {
               className="mt-4 sm:mt-0 text-blue-400 hover:text-blue-300 flex items-center space-x-2 text-sm font-semibold group"
             >
               <span>{t('hero.viewAllPlaces', 'View All Places')}</span>
-              <ArrowRight className="h-4 w-4 group-hover:translate-x-1.5 transition-transform" />
+              <ArrowRight className="rtl:-scale-x-100 h-4 w-4 group-hover:translate-x-1.5 transition-transform" />
             </Link>
           </div>
 
@@ -411,12 +413,12 @@ export default function LandingPage() {
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
-                    <div className="absolute top-4 right-4 bg-slate-950/70 border border-slate-800 text-amber-400 px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1 backdrop-blur-md">
+                    <div className="absolute top-4 end-4 bg-slate-950/70 border border-slate-800 text-amber-400 px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1 backdrop-blur-md">
                       <Star className="h-3.5 w-3.5 fill-current" />
                       <span>{place.ratingAverage.toFixed(1)}</span>
                     </div>
                   </div>
-                  <div className="p-6 space-y-4 text-left">
+                  <div className="p-6 space-y-4 text-start">
                     <div className="flex items-center text-xs text-slate-400 space-x-1">
                       <MapPin className="h-3.5 w-3.5 text-blue-500 shrink-0" />
                       <span>{t(place.city)}</span>
@@ -425,7 +427,7 @@ export default function LandingPage() {
                       {getLocalized(place, 'name')}
                     </h3>
                     <p className="text-sm text-slate-400 font-light leading-relaxed line-clamp-2">
-                      {getLocalized(place, 'description')}
+                      <LocalizedText value={place} field="description" />
                     </p>
                     <div className="pt-2 flex justify-between items-center">
                       <Link
@@ -433,7 +435,7 @@ export default function LandingPage() {
                         className="text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-4 py-2.5 rounded-full transition-colors flex items-center space-x-1.5"
                       >
                         <span>{t('places.explorePlace', 'Explore Place')}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        <ArrowUpRight className="rtl:-scale-x-100 h-3.5 w-3.5" />
                       </Link>
                     </div>
                   </div>
@@ -466,7 +468,7 @@ export default function LandingPage() {
               className="mt-4 sm:mt-0 text-blue-400 hover:text-blue-300 flex items-center space-x-2 text-sm font-semibold group"
             >
               <span>{t('hero.viewAllHotels', 'View All Hotels')}</span>
-              <ArrowRight className="h-4 w-4 group-hover:translate-x-1.5 transition-transform" />
+              <ArrowRight className="rtl:-scale-x-100 h-4 w-4 group-hover:translate-x-1.5 transition-transform" />
             </Link>
           </div>
 
@@ -484,15 +486,15 @@ export default function LandingPage() {
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
-                    <div className="absolute top-4 left-4 bg-blue-600/90 border border-blue-500/30 text-white px-3 py-1 rounded-full text-xs font-bold backdrop-blur-md">
-                      ${hotel.pricePerNight} <span className="font-light text-[10px]">/ {t('common.perNight')}</span>
+                    <div className="absolute top-4 start-4 bg-blue-600/90 border border-blue-500/30 text-white px-3 py-1 rounded-full text-xs font-bold backdrop-blur-md">
+                      {formatCurrency(hotel.pricePerNight)} <span className="font-light text-[10px]">/ {t('common.perNight')}</span>
                     </div>
-                    <div className="absolute top-4 right-4 bg-slate-950/70 border border-slate-800 text-amber-400 px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1 backdrop-blur-md">
+                    <div className="absolute top-4 end-4 bg-slate-950/70 border border-slate-800 text-amber-400 px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1 backdrop-blur-md">
                       <Star className="h-3.5 w-3.5 fill-current" />
                       <span>{hotel.stars} {t('common.stars')}</span>
                     </div>
                   </div>
-                  <div className="p-6 space-y-4 text-left">
+                  <div className="p-6 space-y-4 text-start">
                     <div className="flex items-center text-xs text-slate-400 space-x-1">
                       <MapPin className="h-3.5 w-3.5 text-blue-500 shrink-0" />
                       <span>{t(hotel.city)}</span>
@@ -501,7 +503,7 @@ export default function LandingPage() {
                       {getLocalized(hotel, 'name')}
                     </h3>
                     <p className="text-sm text-slate-400 font-light leading-relaxed line-clamp-2">
-                      {getLocalized(hotel, 'description')}
+                      <LocalizedText value={hotel} field="description" />
                     </p>
                     <div className="pt-2">
                       <Link
@@ -536,7 +538,7 @@ export default function LandingPage() {
               className="mt-4 sm:mt-0 text-blue-400 hover:text-blue-300 flex items-center space-x-2 text-sm font-semibold group"
             >
               <span>{t('hero.viewAllRestaurants', 'View All Restaurants')}</span>
-              <ArrowRight className="h-4 w-4 group-hover:translate-x-1.5 transition-transform" />
+              <ArrowRight className="rtl:-scale-x-100 h-4 w-4 group-hover:translate-x-1.5 transition-transform" />
             </Link>
           </div>
 
@@ -554,12 +556,12 @@ export default function LandingPage() {
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
-                    <div className="absolute top-4 right-4 bg-slate-950/70 border border-slate-800 text-amber-400 px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1 backdrop-blur-md">
+                    <div className="absolute top-4 end-4 bg-slate-950/70 border border-slate-800 text-amber-400 px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1 backdrop-blur-md">
                       <Star className="h-3.5 w-3.5 fill-current" />
                       <span>{rest.ratingAverage.toFixed(1)}</span>
                     </div>
                   </div>
-                  <div className="p-6 space-y-4 text-left">
+                  <div className="p-6 space-y-4 text-start">
                     <div className="flex items-center text-xs text-slate-400 space-x-1">
                       <MapPin className="h-3.5 w-3.5 text-blue-500 shrink-0" />
                       <span>{t(rest.city)}</span>
@@ -568,7 +570,7 @@ export default function LandingPage() {
                       {getLocalized(rest, 'name')}
                     </h3>
                     <p className="text-sm text-slate-400 font-light leading-relaxed line-clamp-2">
-                      {getLocalized(rest, 'description')}
+                      <LocalizedText value={rest} field="description" />
                     </p>
                     <div className="pt-2">
                       <Link
@@ -612,7 +614,7 @@ export default function LandingPage() {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
-                <div className="w-full sm:w-3/5 p-6 flex flex-col justify-between space-y-4 text-left">
+                <div className="w-full sm:w-3/5 p-6 flex flex-col justify-between space-y-4 text-start">
                   <div className="space-y-2">
                     <span className="text-xs text-blue-400 font-semibold">{t(evt.dateKey)}</span>
                     <h3 className="text-lg font-bold text-white group-hover:text-blue-400 transition-colors">{t(evt.titleKey)}</h3>
@@ -621,7 +623,7 @@ export default function LandingPage() {
                   <div className="flex items-center justify-between pt-2">
                     <div className="flex items-center text-xs text-slate-500 space-x-1">
                       <MapPin className="h-3.5 w-3.5 text-blue-500" />
-                      <span>{t(evt.location)}</span>
+                      <span>{t(evt.locationKey)}</span>
                     </div>
                     <button
                       onClick={() => alert(t('events.registrationSoon', 'Registration will open soon!'))}
@@ -647,7 +649,7 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            <div className="lg:col-span-1 bg-slate-900 border border-slate-800/80 p-6 rounded-3xl shadow-xl flex flex-col justify-between text-left">
+            <div className="lg:col-span-1 bg-slate-900 border border-slate-800/80 p-6 rounded-3xl shadow-xl flex flex-col justify-between text-start">
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-bold text-white mb-2">{t('transports.routeMap')}</h3>
@@ -691,7 +693,7 @@ export default function LandingPage() {
               <div className="pt-6 border-t border-slate-800/60 mt-6 lg:mt-0">
                 <div className="flex items-center space-x-2 text-xs text-slate-500">
                   <Navigation className="h-4 w-4 text-blue-500 shrink-0" />
-                  <span>Powered by OpenStreetMap</span>
+                  <span>{t('map.poweredBy', { provider: 'OpenStreetMap' })}</span>
                 </div>
               </div>
             </div>
@@ -716,7 +718,7 @@ export default function LandingPage() {
             {testimonials.map((test, i) => (
               <div
                 key={i}
-                className="bg-slate-900 border border-slate-800/80 p-8 rounded-3xl shadow-xl flex flex-col justify-between hover:border-slate-700/60 transition-colors duration-300 text-left"
+                className="bg-slate-900 border border-slate-800/80 p-8 rounded-3xl shadow-xl flex flex-col justify-between hover:border-slate-700/60 transition-colors duration-300 text-start"
               >
                 <div className="space-y-4">
                   <div className="flex text-amber-400 space-x-1">
@@ -736,7 +738,7 @@ export default function LandingPage() {
                   />
                   <div>
                     <h4 className="text-sm font-bold text-white">{test.name}</h4>
-                    <span className="text-xs text-slate-500">{t(`testimonials.role.${test.name}`, test.role)}</span>
+                    <span className="text-xs text-slate-500">{t(test.roleKey)}</span>
                   </div>
                 </div>
               </div>
@@ -766,8 +768,9 @@ export default function LandingPage() {
               {/* Close Button */}
               <button
                 onClick={() => setIsVideoModalOpen(false)}
-                className="absolute top-4 right-4 z-10 p-2.5 bg-slate-950/60 hover:bg-slate-950/90 border border-white/10 text-white rounded-full transition-all duration-200 hover:scale-110 shadow-lg backdrop-blur-md cursor-pointer"
-                title="Close"
+                className="absolute top-4 end-4 z-10 p-2.5 bg-slate-950/60 hover:bg-slate-950/90 border border-white/10 text-white rounded-full transition-all duration-200 hover:scale-110 shadow-lg backdrop-blur-md cursor-pointer"
+                title={t('common.close')}
+                aria-label={t('common.close')}
               >
                 <X className="h-4 w-4" />
               </button>

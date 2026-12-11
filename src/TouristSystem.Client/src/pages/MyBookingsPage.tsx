@@ -54,24 +54,24 @@ export default function MyBookingsPage() {
     const base = 'px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1.5 w-max ';
     if (status === 'Confirmed') return (
       <span className={base + 'bg-green-500/10 border border-green-500/30 text-green-400'}>
-        <CheckCircle className="h-3.5 w-3.5 mr-1" />{t('bookings.statusConfirmed', 'Confirmed')}
+        <CheckCircle className="h-3.5 w-3.5 me-1" />{t('bookings.statusConfirmed', 'Confirmed')}
       </span>
     );
     if (status === 'Cancelled') return (
       <span className={base + 'bg-red-500/10 border border-red-500/30 text-red-400'}>
-        <XCircle className="h-3.5 w-3.5 mr-1" />{t('bookings.statusCancelled', 'Cancelled')}
+        <XCircle className="h-3.5 w-3.5 me-1" />{t('bookings.statusCancelled', 'Cancelled')}
       </span>
     );
     return (
       <span className={base + 'bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 animate-pulse'}>
-        <Clock className="h-3.5 w-3.5 mr-1" />{t('bookings.statusPending', 'Pending')}
+        <Clock className="h-3.5 w-3.5 me-1" />{t('bookings.statusPending', 'Pending')}
       </span>
     );
   };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow bg-slate-950 text-slate-100 transition-colors">
-      <div className="mb-12 text-left">
+      <div className="mb-12 text-start">
         <h2 className="text-3xl font-extrabold text-white tracking-tight">{t('bookings.title')}</h2>
         <p className="mt-1 text-sm text-slate-400 font-light">{t('bookings.subtitle')}</p>
       </div>
@@ -88,7 +88,7 @@ export default function MyBookingsPage() {
       ) : (
         <div className="space-y-6">
           {bookings.map((book) => (
-            <div key={book.id} className="bg-slate-900/40 border border-slate-900/60 rounded-[24px] p-6 shadow-lg hover:shadow-2xl transition-all flex flex-col md:flex-row md:items-center md:justify-between gap-6 hover:border-slate-800 text-left">
+            <div key={book.id} className="bg-slate-900/40 border border-slate-900/60 rounded-[24px] p-6 shadow-lg hover:shadow-2xl transition-all flex flex-col md:flex-row md:items-center md:justify-between gap-6 hover:border-slate-800 text-start">
               <div className="flex items-start space-x-4">
                 <div className="bg-slate-950 border border-slate-900/60 p-3.5 rounded-2xl shrink-0">
                   {getTypeIcon(book.bookingType)}
@@ -115,7 +115,7 @@ export default function MyBookingsPage() {
               </div>
 
               <div className="mt-6 md:mt-0 flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-4 border-t md:border-t-0 pt-4 md:pt-0 border-slate-800/60">
-                <div className="text-left md:text-right">
+                <div className="text-start md:text-end">
                   <span className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider">{t('bookings.totalPrice', 'Total Price')}</span>
                   <span className="text-xl font-extrabold text-blue-500 dark:text-sky-400">{formatCurrency(book.totalPrice)}</span>
                 </div>

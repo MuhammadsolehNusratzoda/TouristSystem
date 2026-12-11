@@ -38,7 +38,7 @@ export default function BottomNavigation() {
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-slate-950/80 backdrop-blur-lg border-t border-slate-800/60 px-4 py-2 flex justify-around items-center shadow-2xl safe-bottom">
+    <div className="fixed bottom-0 start-0 end-0 z-40 md:hidden bg-slate-950/80 backdrop-blur-lg border-t border-slate-800/60 px-4 py-2 flex justify-around items-center shadow-2xl safe-bottom">
       {navItems.map((item) => {
         // Matches exact root path or prefix match for other routes
         const isActive = item.path === '/' 

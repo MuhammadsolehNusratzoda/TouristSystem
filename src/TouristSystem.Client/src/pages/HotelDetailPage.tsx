@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { api } from '../services/api';
+import { getApiErrorMessage } from '../services/apiErrors';
 import type { IHotel, IReview } from '../types';
 import { useAuthStore } from '../app/store';
 import { useTranslation } from '../hooks/useTranslation';
+import LocalizedText from '../components/common/LocalizedText';
 import { MapPin, Star, Heart, Calendar, ArrowRight, Loader2, MessageSquare, Plus, Sparkles, Coffee } from 'lucide-react';
 
 export default function HotelDetailPage() {
@@ -101,7 +103,7 @@ export default function HotelDetailPage() {
       setBookingSuccess(true);
       setTimeout(() => navigate('/my-bookings'), 2000);
     } catch (err: any) {
-      setBookingError(err.response?.data?.message || t('transports.bookingError'));
+      setBookingError(getApiErrorMessage(err, t('transports.bookingError')));
     } finally {
       setBookingLoading(false);
     }
@@ -134,7 +136,7 @@ export default function HotelDetailPage() {
       setRating(5);
       fetchDetails();
     } catch (err: any) {
-      setSubmitError(err.response?.data?.message || t('toasts.error'));
+      setSubmitError(getApiErrorMessage(err, t('toasts.error')));
     } finally {
       setSubmitting(false);
     }
@@ -172,8 +174,8 @@ export default function HotelDetailPage() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent" />
           
-          <div className="absolute bottom-8 left-8 right-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 text-white z-10">
-            <div className="space-y-3 font-light text-left">
+          <div className="absolute bottom-8 start-8 end-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 text-white z-10">
+            <div className="space-y-3 font-light text-start">
               <div className="inline-flex items-center space-x-1.5 text-xs bg-white/10 border border-white/20 backdrop-blur-md px-3 py-1.5 rounded-full uppercase tracking-wider font-semibold">
                 <MapPin className="h-3.5 w-3.5 text-sky-400" />
                 <span>{t(hotel.city)}</span>
@@ -200,7 +202,7 @@ export default function HotelDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           <div className="lg:col-span-2 space-y-10">
             {/* About / Description card */}
-            <div className="bg-slate-900/40 border border-slate-900/60 p-8 rounded-3xl backdrop-blur-xl shadow-xl space-y-6 text-left">
+            <div className="bg-slate-900/40 border border-slate-900/60 p-8 rounded-3xl backdrop-blur-xl shadow-xl space-y-6 text-start">
               <div className="flex items-center justify-between">
                 <h2 className="text-2xl font-extrabold text-white flex items-center space-x-2">
                   <Sparkles className="h-5 w-5 text-blue-500" />
@@ -216,7 +218,7 @@ export default function HotelDetailPage() {
                 </div>
               </div>
               <p className="text-slate-300 leading-relaxed font-light whitespace-pre-line text-sm sm:text-base">
-                {getLocalized(hotel, 'description')}
+                <LocalizedText value={hotel} field="description" />
               </p>
               
               {hotel.amenities && (
@@ -243,7 +245,7 @@ export default function HotelDetailPage() {
                 <span>{t('places.reviews')} ({formatNumber(reviews.length)})</span>
               </h2>
 
-              <div className="space-y-6 text-left">
+              <div className="space-y-6 text-start">
                 {reviews.length === 0 ? (
                   <p className="text-sm text-slate-500 font-light">{t('places.noReviews')}</p>
                 ) : (
@@ -291,7 +293,7 @@ export default function HotelDetailPage() {
                   <p className="font-bold">{t('transports.bookingConfirmed')}</p>
                 </div>
               ) : (
-                <form onSubmit={handleBookingSubmit} className="space-y-4 text-left">
+                <form onSubmit={handleBookingSubmit} className="space-y-4 text-start">
                   {bookingError && (
                     <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-2xl text-xs">
                       {bookingError}
@@ -300,7 +302,7 @@ export default function HotelDetailPage() {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-2">{t('hotels.checkIn')}</label>
+                      <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-2">{t('hotels.checkIn')}</label>
                       <input
                         type="date"
                         value={startDate}
@@ -309,7 +311,7 @@ export default function HotelDetailPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-2">{t('hotels.checkOut')}</label>
+                      <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-2">{t('hotels.checkOut')}</label>
                       <input
                         type="date"
                         value={endDate}
@@ -320,7 +322,7 @@ export default function HotelDetailPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-2">{t('common.quantity')}</label>
+                    <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-2">{t('common.quantity')}</label>
                     <input
                       type="number"
                       min={1}
@@ -332,7 +334,7 @@ export default function HotelDetailPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-2">{t('hotels.guestsCount')}</label>
+                    <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-2">{t('hotels.guestsCount')}</label>
                     <input
                       type="number"
                       min={1}
@@ -343,7 +345,7 @@ export default function HotelDetailPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-2">{t('common.notes')}</label>
+                    <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-2">{t('common.notes')}</label>
                     <textarea
                       rows={3}
                       value={notes}
@@ -371,7 +373,7 @@ export default function HotelDetailPage() {
                       ) : (
                         <>
                           <span>{t('hotels.confirmBooking')}</span>
-                          <ArrowRight className="h-4 w-4 ml-2" />
+                          <ArrowRight className="rtl:-scale-x-100 h-4 w-4 ms-2" />
                         </>
                       )}
                     </button>
@@ -395,7 +397,7 @@ export default function HotelDetailPage() {
               </h3>
 
               {user ? (
-                <form onSubmit={handleReviewSubmit} className="space-y-6 text-left">
+                <form onSubmit={handleReviewSubmit} className="space-y-6 text-start">
                   {submitError && (
                     <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-2xl text-xs">
                       {submitError}

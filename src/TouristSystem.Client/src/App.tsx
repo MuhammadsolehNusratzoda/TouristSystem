@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from './app/store';
+import { getLanguageMeta } from './app/locale/types';
 import AdminLayout from './components/layout/AdminLayout';
 import PartnerLayout from './components/layout/PartnerLayout';
 import { Providers } from './app/providers';
@@ -28,6 +29,8 @@ import AdminAuditLogsPage from './pages/AdminAuditLogsPage';
 import PartnerDashboardPage from './pages/partner/PartnerDashboardPage';
 import PartnerBookingsPage from './pages/partner/PartnerBookingsPage';
 import PartnerListingsPage from './pages/partner/PartnerListingsPage';
+import PartnerFinancePage from './pages/partner/PartnerFinancePage';
+import PartnerExpensesPage from './pages/partner/PartnerExpensesPage';
 import ProfilePage from './pages/ProfilePage';
 import ProviderRegistrationWizardPage from './pages/ProviderRegistrationWizardPage';
 import AdminProviderApplicationsPage from './pages/AdminProviderApplicationsPage';
@@ -39,6 +42,7 @@ import NotFoundPage from './pages/NotFoundPage';
 
 function AppContent() {
   const theme = useAuthStore((state) => state.theme);
+  const lang = useAuthStore((state) => state.lang);
   const location = useLocation();
   // Admin and Partner portals have their own layout (sidebar), so the public Navbar/Footer are hidden there
   const isAdminPath = location.pathname.startsWith('/admin') || location.pathname.startsWith('/partner');
@@ -51,6 +55,16 @@ function AppContent() {
       root.classList.remove('dark');
     }
   }, [theme]);
+
+  // Language → <html lang dir>. Arabic switches the whole app to right-to-left; the other
+  // languages switch it back to left-to-right. Tailwind's logical classes (ms-, pe-, start-)
+  // and rtl: variants read this attribute.
+  useEffect(() => {
+    const meta = getLanguageMeta(lang);
+    const root = window.document.documentElement;
+    root.lang = meta.htmlLang;
+    root.dir = meta.dir;
+  }, [lang]);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 font-sans antialiased transition-colors duration-300">
@@ -93,6 +107,8 @@ function AppContent() {
                 <Route path="/partner/dashboard" element={<PartnerDashboardPage />} />
                 <Route path="/partner/bookings" element={<PartnerBookingsPage />} />
                 <Route path="/partner/listings" element={<PartnerListingsPage />} />
+                <Route path="/partner/finance" element={<PartnerFinancePage />} />
+                <Route path="/partner/expenses" element={<PartnerExpensesPage />} />
               </Route>
               {/* Old owner pages now live in the Partner Portal */}
               <Route path="/owner/dashboard" element={<Navigate to="/partner/dashboard" replace />} />

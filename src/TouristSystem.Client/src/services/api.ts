@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useAuthStore } from '../app/store';
+import { getLanguageMeta } from '../app/locale/types';
 
 // Configured per environment in .env.development / .env.production (see .env.example)
 export const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5010/api';
@@ -17,7 +18,9 @@ export const api = axios.create({
 // Request Interceptor: Attach JWT Token
 api.interceptors.request.use(
   (config) => {
-    const token = useAuthStore.getState().token;
+    const { token, lang } = useAuthStore.getState();
+    // Tell the backend the user's language (standard header; 'tj' is sent as the BCP-47 code 'tg')
+    config.headers['Accept-Language'] = getLanguageMeta(lang).htmlLang;
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

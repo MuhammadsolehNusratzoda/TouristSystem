@@ -29,7 +29,12 @@ interface FormState {
 }
 
 export default function PartnerListingsPage() {
-  const { t, formatCurrency } = useTranslation();
+  const { t, tc, formatCurrency } = useTranslation();
+  /** Visible text of a select option; the value sent to the API stays the same in every language. */
+  const optionLabel = (field: string, value: string) =>
+    field === 'type' ? t(`transports.types.${value}`, value)
+    : field === 'priceRange' ? t(`restaurants.priceRanges.${value}`, value)
+    : tc(value);
   const user = useAuthStore((s) => s.user);
   const myType = user ? ROLE_TO_TYPE[user.role] : undefined;
 
@@ -201,11 +206,11 @@ export default function PartnerListingsPage() {
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-gray-300 dark:text-slate-700"><Icon className="h-10 w-10" /></div>
                   )}
-                  <div className="absolute top-3 right-3"><StatusBadge status={l.status} /></div>
+                  <div className="absolute top-3 end-3"><StatusBadge status={l.status} /></div>
                 </div>
                 <div className="p-4 flex-1 flex flex-col">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{t(`partner.type.${l.type}`, l.type)}{l.city ? ` · ${l.city}` : ''}</p>
-                  <h3 className="font-extrabold text-gray-900 dark:text-white mt-1">{l.name}</h3>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{t(`partner.type.${l.type}`, l.type)}{l.city ? ` · ${tc(l.city)}` : ''}</p>
+                  <h3 className="font-extrabold text-gray-900 dark:text-white mt-1">{tc(l.name)}</h3>
                   <div className="mt-2 text-sm text-gray-500 space-y-0.5">
                     {l.price != null && <p>{formatCurrency(l.price)}{unitLabel(l.priceUnit)}</p>}
                     {l.capacity != null && <p>{t('partner.availability', 'Free')}: {l.available ?? 0} / {l.capacity}</p>}
@@ -231,7 +236,7 @@ export default function PartnerListingsPage() {
       {/* Create / edit modal */}
       {form && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0d1627] border border-gray-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 text-left">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0d1627] border border-gray-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 text-start">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-lg font-extrabold text-gray-900 dark:text-white">
                 {form.mode === 'create' ? t('partner.addListing', 'Add listing') : t('partner.editListing', 'Edit listing')} · {t(`partner.type.${form.type}`, form.type)}
@@ -255,7 +260,7 @@ export default function PartnerListingsPage() {
                           <textarea rows={4} value={String(form.values[f.key] ?? '')} onChange={(e) => setValue(f.key, e.target.value)} className={inputClass} />
                         ) : f.type === 'select' ? (
                           <select value={String(form.values[f.key] ?? '')} onChange={(e) => setValue(f.key, e.target.value)} className={inputClass}>
-                            {f.options?.map((o) => <option key={o} value={o}>{o}</option>)}
+                            {f.options?.map((o) => <option key={o} value={o}>{optionLabel(f.key, o)}</option>)}
                           </select>
                         ) : (
                           <input

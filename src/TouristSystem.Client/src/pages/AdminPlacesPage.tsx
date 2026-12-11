@@ -49,12 +49,10 @@ export default function AdminPlacesPage() {
       fetchPlaces();
 
       // Trigger notification log
-      addNotification(
-        'Attraction Status Moderated',
-        `${getLocalized(place, 'name')} has been set to ${nextStatus} by Admin.`,
-        'Admin',
-        'moderation'
-      );
+      addNotification('notifications.placeModerated.title', 'notifications.placeModerated.message', 'Admin', 'moderation', {
+        place: place.name,
+        status: nextStatus
+      });
     } catch (err) {
       console.error('Error updating status:', err);
       alert(t('bookings.updateStatusError', 'Error updating place status.'));
@@ -86,7 +84,7 @@ export default function AdminPlacesPage() {
       </div>
 
       {error && (
-        <div className="bg-red-500/10 border border-red-500/20 text-red-650 dark:text-red-400 p-4 rounded-xl flex items-center space-x-2 text-sm text-left">
+        <div className="bg-red-500/10 border border-red-500/20 text-red-650 dark:text-red-400 p-4 rounded-xl flex items-center space-x-2 text-sm text-start">
           <AlertCircle className="h-5 w-5 shrink-0" />
           <span>{error}</span>
         </div>
@@ -102,15 +100,15 @@ export default function AdminPlacesPage() {
         </div>
       ) : (
         /* Places Card Table */
-        <div className="bg-white dark:bg-[#0d1627] border border-slate-100 dark:border-slate-800/40 rounded-2xl shadow-sm overflow-hidden text-left">
+        <div className="bg-white dark:bg-[#0d1627] border border-slate-100 dark:border-slate-800/40 rounded-2xl shadow-sm overflow-hidden text-start">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-100 dark:divide-slate-800/60 text-sm">
               <thead>
-                <tr className="text-left text-[10px] font-extrabold text-slate-400 uppercase bg-slate-50/40 dark:bg-slate-900/10">
-                  <th className="px-6 py-4 rounded-l-xl">{t('admin.placeNameHeader', 'Place Name')}</th>
+                <tr className="text-start text-[10px] font-extrabold text-slate-400 uppercase bg-slate-50/40 dark:bg-slate-900/10">
+                  <th className="px-6 py-4 rounded-s-xl">{t('admin.placeNameHeader', 'Place Name')}</th>
                   <th className="px-6 py-4">{t('admin.cityHeader', 'City')}</th>
                   <th className="px-6 py-4">{t('admin.statusHeader', 'Status')}</th>
-                  <th className="px-6 py-4 text-right rounded-r-xl">{t('admin.actionsHeader', 'Actions')}</th>
+                  <th className="px-6 py-4 text-end rounded-e-xl">{t('admin.actionsHeader', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/40 text-slate-650 dark:text-slate-300">
@@ -130,10 +128,10 @@ export default function AdminPlacesPage() {
                             : 'bg-yellow-500/10 text-yellow-655 dark:text-yellow-400 animate-pulse'
                         }`}
                       >
-                        {t(`bookings.statusBadge.${place.status}`, place.status)}
+                        {place.status ? t(`bookings.statusBadge.${place.status}`, place.status) : '—'}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-6 py-4 text-end">
                       <div className="flex justify-end space-x-2">
                         <button
                           onClick={() => handleUpdateStatus(place, 'Approved')}

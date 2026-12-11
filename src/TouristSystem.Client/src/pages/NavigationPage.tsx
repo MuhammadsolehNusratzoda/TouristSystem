@@ -91,10 +91,19 @@ function fmtDur(sec: number, t: (k: string) => string): string {
   return `${h}${t('map.h')} ${m}${t('map.min')}`;
 }
 
-function fmtArrival(sec: number): string {
-  const now    = new Date();
-  const arrive = new Date(now.getTime() + sec * 1000);
-  return arrive.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+function fmtArrival(sec: number, formatDate: (d: Date, o: Intl.DateTimeFormatOptions) => string): string {
+  const arrive = new Date(Date.now() + sec * 1000);
+  return formatDate(arrive, { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+/** Text from the database is inserted into Leaflet HTML popups: escape it so a listing name cannot inject HTML (XSS). */
+function escapeHtml(value: string | null | undefined): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 // Returns an SVG string for use in Leaflet HTML markers/popups
@@ -129,7 +138,7 @@ function categoryColor(cat: string): string {
 
 // ─── Main NavigationPage ──────────────────────────────────────────────────────
 export default function NavigationPage() {
-  const { t } = useTranslation();
+  const { t, tc, formatDate, isRtl } = useTranslation();
 
   // Map refs
   const containerRef  = useRef<HTMLDivElement>(null);
@@ -223,7 +232,7 @@ export default function NavigationPage() {
           display:flex;align-items:center;justify-content:center;font-size:14px;
           box-shadow:0 2px 8px rgba(0,0,0,0.4);border:2px solid white;
           cursor:pointer;transition:transform 0.15s;"
-          title="${dest.name}">
+          title="${escapeHtml(tc(dest.name))}">
           ${categoryIconSvg(dest.category)}
         </div>`,
         iconSize:   [28, 28],
@@ -231,10 +240,10 @@ export default function NavigationPage() {
       });
       const marker = L.marker([dest.latitude, dest.longitude], { icon })
         .bindPopup(`
-          <div style="min-width:160px;font-family:Inter,sans-serif;">
-            <div style="font-weight:700;font-size:13px;margin-bottom:4px;">${dest.name}</div>
-            <div style="font-size:11px;color:#64748b;">${categoryIconSvg(dest.category)} ${dest.category} · ${dest.city}</div>
-            ${dest.description ? `<div style="font-size:11px;margin-top:6px;color:#374151;">${dest.description.slice(0, 80)}…</div>` : ''}
+          <div dir="${isRtl ? 'rtl' : 'ltr'}" style="min-width:160px;">
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px;">${escapeHtml(tc(dest.name))}</div>
+            <div style="font-size:11px;color:#64748b;">${categoryIconSvg(dest.category)} ${escapeHtml(t(`map.category.${dest.category}`))} · ${escapeHtml(tc(dest.city))}</div>
+            ${dest.description ? `<div style="font-size:11px;margin-top:6px;color:#374151;">${escapeHtml(tc(dest.description).slice(0, 80))}…</div>` : ''}
           </div>
         `, { maxWidth: 220 })
         .addTo(map);
@@ -370,7 +379,7 @@ export default function NavigationPage() {
     <div className="flex flex-col md:flex-row h-[calc(100vh-4rem)] bg-slate-950 overflow-hidden pb-16 md:pb-0">
 
       {/* ── Left Panel ─────────────────────────────────────────────────────── */}
-      <aside className="order-2 md:order-1 w-full md:w-96 h-1/2 md:h-full flex flex-col bg-slate-900/95 backdrop-blur border-t md:border-t-0 md:border-r border-slate-800 overflow-y-auto z-10 shrink-0">
+      <aside className="order-2 md:order-1 w-full md:w-96 h-1/2 md:h-full flex flex-col bg-slate-900/95 backdrop-blur border-t md:border-t-0 md:border-e border-slate-800 overflow-y-auto z-10 shrink-0">
 
 
         {/* Header */}
@@ -450,7 +459,7 @@ export default function NavigationPage() {
 
             {/* Search input + dropdown */}
             <div className="relative">
-              <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+              <div className="absolute inset-y-0 start-3 flex items-center pointer-events-none">
                 <Search className="w-4 h-4 text-slate-500" />
               </div>
               <input
@@ -460,23 +469,23 @@ export default function NavigationPage() {
                 onFocus={() => setDropdownOpen(true)}
                 placeholder={loading ? t('map.loadingDestinations') : t('map.destinationPlaceholder')}
                 disabled={loading}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-9 pr-9 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
+                className="w-full bg-slate-800 border border-slate-700 rounded-xl ps-9 pe-9 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
               />
               {selected && (
                 <button
                   onClick={() => { setSelected(null); setSearchQuery(''); setRoute(null); }}
-                  className="absolute inset-y-0 right-3 flex items-center text-slate-500 hover:text-slate-300"
+                  className="absolute inset-y-0 end-3 flex items-center text-slate-500 hover:text-slate-300"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
               {!selected && (
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
               )}
 
               {/* Dropdown */}
               {dropdownOpen && !selected && filtered.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto">
+                <div className="absolute top-full start-0 end-0 mt-1 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto">
                   {filtered.slice(0, 30).map(dest => (
                     <button
                       key={dest.id}
@@ -489,18 +498,18 @@ export default function NavigationPage() {
                         // Fly to destination
                         mapRef.current?.flyTo([dest.latitude, dest.longitude], 14, { animate: true, duration: 1.2 });
                       }}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-700 transition-colors text-left"
+                      className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-700 transition-colors text-start"
                     >
                       <span className="text-lg leading-none shrink-0"><CategoryIcon cat={dest.category} className="h-5 w-5" /></span>
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm font-medium text-white truncate">{dest.name}</div>
-                        <div className="text-xs text-slate-400 truncate">{dest.city}</div>
+                        <div className="text-sm font-medium text-white truncate">{tc(dest.name)}</div>
+                        <div className="text-xs text-slate-400 truncate">{tc(dest.city)}</div>
                       </div>
                       <span
                         className="text-xs px-1.5 py-0.5 rounded-full shrink-0"
                         style={{ background: `${categoryColor(dest.category)}22`, color: categoryColor(dest.category) }}
                       >
-                        {dest.category}
+                        {t(`map.category.${dest.category}`)}
                       </span>
                     </button>
                   ))}
@@ -508,7 +517,7 @@ export default function NavigationPage() {
               )}
 
               {dropdownOpen && !selected && filtered.length === 0 && !loading && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-slate-800 border border-slate-700 rounded-xl shadow-xl z-50 px-4 py-3 text-sm text-slate-400">
+                <div className="absolute top-full start-0 end-0 mt-1 bg-slate-800 border border-slate-700 rounded-xl shadow-xl z-50 px-4 py-3 text-sm text-slate-400">
                   {t('map.noDestinations')}
                 </div>
               )}
@@ -528,8 +537,8 @@ export default function NavigationPage() {
               >
                 <span className="text-xl shrink-0"><CategoryIcon cat={selected.category} className="h-5 w-5" /></span>
                 <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-white text-sm truncate">{selected.name}</div>
-                  <div className="text-xs text-slate-400">{selected.city}</div>
+                  <div className="font-semibold text-white text-sm truncate">{tc(selected.name)}</div>
+                  <div className="text-xs text-slate-400">{tc(selected.city)}</div>
                 </div>
               </div>
             )}
@@ -610,7 +619,7 @@ export default function NavigationPage() {
                 {/* Arrival */}
                 <div className="bg-slate-800 rounded-xl p-3 flex flex-col items-center gap-1 border border-slate-700">
                   <Navigation className="w-4 h-4 text-indigo-400" />
-                  <div className="text-base font-bold text-white">{fmtArrival(route.durationSec)}</div>
+                  <div className="text-base font-bold text-white">{fmtArrival(route.durationSec, formatDate)}</div>
                   <div className="text-xs text-slate-400">{t('map.arrival')}</div>
                 </div>
               </div>

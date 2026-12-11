@@ -8,7 +8,19 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function NotificationBell() {
-  const { t } = useTranslation();
+  const { t, tc, formatRelativeTime } = useTranslation();
+  // Parameters are stored untranslated: role/status codes and database names are translated when shown
+  const localParams = (params?: Record<string, string | number>) =>
+    params
+      ? Object.fromEntries(
+          Object.entries(params).map(([k, v]) => {
+            if (typeof v !== 'string') return [k, v];
+            if (k === 'role') return [k, t(`roles.${v}`, v)];
+            if (k === 'status') return [k, t(`partner.status.${v}`, v)];
+            return [k, tc(v)];
+          })
+        )
+      : undefined;
   const user = useAuthStore((state) => state.user);
   const { 
     notifications, 
@@ -67,7 +79,7 @@ export default function NotificationBell() {
       >
         <Bell className="h-5 w-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-0.5 right-0.5 h-4 w-4 bg-red-500 text-[10px] font-extrabold text-white rounded-full flex items-center justify-center border border-white dark:border-slate-950">
+          <span className="absolute top-0.5 end-0.5 h-4 w-4 bg-red-500 text-[10px] font-extrabold text-white rounded-full flex items-center justify-center border border-white dark:border-slate-950">
             {unreadCount}
           </span>
         )}
@@ -81,7 +93,7 @@ export default function NotificationBell() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-2 w-80 bg-white dark:bg-slate-900 border border-gray-200/50 dark:border-slate-800/80 rounded-2xl shadow-xl z-50 overflow-hidden text-left"
+            className="absolute end-0 mt-2 w-80 bg-white dark:bg-slate-900 border border-gray-200/50 dark:border-slate-800/80 rounded-2xl shadow-xl z-50 overflow-hidden text-start"
           >
             
             {/* Header */}
@@ -124,14 +136,14 @@ export default function NotificationBell() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
                         <span className={`text-xs font-bold truncate leading-none ${notif.isRead ? 'text-slate-700 dark:text-slate-300' : 'text-slate-850 dark:text-white'}`}>
-                          {notif.title}
+                          {t(notif.titleKey, localParams(notif.params))}
                         </span>
-                        <span className="text-[9px] font-sans text-slate-400 shrink-0 ml-2">
-                          {notif.time}
+                        <span className="text-[9px] font-sans text-slate-400 shrink-0 ms-2">
+                          {formatRelativeTime(notif.createdAt)}
                         </span>
                       </div>
                       <p className="text-[11px] font-sans text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                        {notif.message}
+                        {t(notif.messageKey, localParams(notif.params))}
                       </p>
                       
                       {/* Mark single as read */}

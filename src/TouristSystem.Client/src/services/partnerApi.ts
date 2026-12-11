@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from './apiErrors';
 import { api } from './api';
 import type {
   IPagedResult, IPartnerBooking, IPartnerBookingDetail, IPartnerBookingFilters,
@@ -38,12 +39,7 @@ export const listingEndpoint: Record<ListingType, string> = {
 };
 
 /** Extracts a readable message from an axios error. */
+/** Error text in the user's language (see services/apiErrors.ts). */
 export function apiErrorMessage(err: unknown, fallback: string): string {
-  const e = err as { response?: { data?: unknown } };
-  const data = e?.response?.data;
-  if (typeof data === 'string' && data.trim()) return data;
-  if (data && typeof data === 'object' && 'message' in data && typeof (data as { message: unknown }).message === 'string') {
-    return (data as { message: string }).message;
-  }
-  return fallback;
+  return getApiErrorMessage(err, fallback);
 }

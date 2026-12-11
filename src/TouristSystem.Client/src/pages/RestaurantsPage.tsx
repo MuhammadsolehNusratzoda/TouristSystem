@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import ErrorState from '../components/common/ErrorState';
 import { useTranslation } from '../hooks/useTranslation';
+import LocalizedText from '../components/common/LocalizedText';
 import type { IRestaurant } from '../types';
 import { Search, MapPin, Star, Eye, Utensils, DollarSign, Filter, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -98,24 +99,24 @@ export default function RestaurantsPage() {
         {/* Filters Panel */}
         <div className="bg-slate-900/40 border border-slate-900/60 p-6 rounded-3xl backdrop-blur-xl shadow-xl space-y-6 mb-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="relative text-left">
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-3">{t('restaurants.restaurantSearch', 'Restaurant Name')}</label>
+            <div className="relative text-start">
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-3">{t('restaurants.restaurantSearch', 'Restaurant Name')}</label>
               <div className="relative">
-                <Search className="absolute left-4 top-3.5 h-4 w-4 text-slate-500" />
+                <Search className="absolute start-4 top-3.5 h-4 w-4 text-slate-500" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-11 pr-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl ps-11 pe-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
                   placeholder={t('restaurants.restaurantSearch')}
                 />
               </div>
             </div>
 
-            <div className="relative text-left">
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-3">{t('restaurants.city', 'City')}</label>
+            <div className="relative text-start">
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-3">{t('restaurants.city', 'City')}</label>
               <div className="relative">
-                <MapPin className="absolute left-4 top-3.5 h-4 w-4 text-slate-500" />
+                <MapPin className="absolute start-4 top-3.5 h-4 w-4 text-slate-500" />
                 <select
                   value={cityFilter}
                   onChange={(e) => {
@@ -123,7 +124,7 @@ export default function RestaurantsPage() {
                     setSearchTerm('');
                     setCuisineFilter('');
                   }}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-11 pr-4 py-3.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl ps-11 pe-4 py-3.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
                 >
                   <option value="">{t('common.allCities')}</option>
                   {popularCities.map((c) => (
@@ -133,15 +134,15 @@ export default function RestaurantsPage() {
               </div>
             </div>
 
-            <div className="relative text-left">
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-3">{t('restaurants.cuisine', 'Cuisine')}</label>
+            <div className="relative text-start">
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ms-3">{t('restaurants.cuisine', 'Cuisine')}</label>
               <div className="relative">
-                <Utensils className="absolute left-4 top-3.5 h-4 w-4 text-slate-500" />
+                <Utensils className="absolute start-4 top-3.5 h-4 w-4 text-slate-500" />
                 <input
                   type="text"
                   value={cuisineFilter}
                   onChange={(e) => setCuisineFilter(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-11 pr-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl ps-11 pe-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
                   placeholder={t('restaurants.cuisinePlaceholder', 'e.g. Osh, Qurutob')}
                 />
               </div>
@@ -163,10 +164,10 @@ export default function RestaurantsPage() {
           </div>
 
           {/* Suggestion tags */}
-          <div className="space-y-3 pt-2 border-t border-slate-800/40 text-left">
+          <div className="space-y-3 pt-2 border-t border-slate-800/40 text-start">
             {/* Restaurant Suggestions */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-slate-400 font-bold uppercase tracking-wider mr-2">{t('common.suggestions')}</span>
+              <span className="text-slate-400 font-bold uppercase tracking-wider me-2">{t('common.suggestions')}</span>
               {getSuggestions().map((tag) => (
                 <button
                   key={tag}
@@ -180,7 +181,7 @@ export default function RestaurantsPage() {
 
             {/* National Food Suggestions */}
             <div className="flex flex-wrap items-center gap-2 text-xs pt-2 border-t border-dashed border-slate-800/30">
-              <span className="text-slate-400 font-bold uppercase tracking-wider mr-2">{t('restaurants.localSpecialties', 'Local Specialties')}</span>
+              <span className="text-slate-400 font-bold uppercase tracking-wider me-2">{t('restaurants.localSpecialties', 'Local Specialties')}</span>
               {getFoodSuggestions().map((food) => (
                 <button
                   key={food}
@@ -240,21 +241,21 @@ export default function RestaurantsPage() {
                       }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
-                    <div className="absolute top-4 right-4 bg-slate-950/70 border border-slate-800 text-amber-400 px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1 backdrop-blur-md">
+                    <div className="absolute top-4 end-4 bg-slate-950/70 border border-slate-800 text-amber-400 px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1 backdrop-blur-md">
                       <Star className="h-3.5 w-3.5 fill-current" />
                       <span>{rest.ratingAverage.toFixed(1)}</span>
                     </div>
                   </div>
 
-                  <div className="p-6 flex-grow flex flex-col justify-between space-y-4 text-left">
+                  <div className="p-6 flex-grow flex flex-col justify-between space-y-4 text-start">
                     <div>
                       <div className="flex items-center justify-between text-xs mb-2">
                         <span className="flex items-center text-slate-400">
-                          <MapPin className="h-3.5 w-3.5 text-blue-500 mr-1 shrink-0" />
+                          <MapPin className="h-3.5 w-3.5 text-blue-500 me-1 shrink-0" />
                           <span>{t(rest.city)}</span>
                         </span>
                         <span className="bg-blue-500/10 border border-blue-500/30 text-sky-400 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">
-                          {rest.cuisineType}
+                          {rest.cuisineType?.split(',').map((c) => t(c.trim())).join(', ')}
                         </span>
                       </div>
                       <h3 className="text-xl font-bold text-white leading-tight group-hover:text-blue-400 transition-colors">
@@ -264,14 +265,14 @@ export default function RestaurantsPage() {
                         {rest.address}
                       </p>
                       <p className="text-sm text-slate-400 font-light leading-relaxed line-clamp-3 mt-2">
-                        {getLocalized(rest, 'description')}
+                        <LocalizedText value={rest} field="description" />
                       </p>
                     </div>
 
                     <div className="pt-4 border-t border-slate-800/60 flex items-center justify-between">
                       <span className="text-xs text-slate-400 flex items-center font-medium">
-                        <DollarSign className="h-4 w-4 text-green-500 mr-0.5 shrink-0" />
-                        <span>{t('restaurants.priceRange', 'Price')}: {rest.priceRange}</span>
+                        <DollarSign className="h-4 w-4 text-green-500 me-0.5 shrink-0" />
+                        <span>{t('restaurants.priceRange')}: {t(`restaurants.priceRanges.${rest.priceRange}`, rest.priceRange)}</span>
                       </span>
                       <Link
                         to={`/restaurants/${rest.id}`}

@@ -61,12 +61,12 @@ interface RouteResult {
   coords:      [number, number][];
 }
 
-function formatDuration(sec: number): string {
+function formatDuration(sec: number, t: (key: string) => string): string {
   const h = Math.floor(sec / 3600);
   const m = Math.round((sec % 3600) / 60);
-  if (h === 0) return `${m} min`;
-  if (m === 0) return `${h}h`;
-  return `${h}h ${m}min`;
+  if (h === 0) return `${m} ${t('map.min')}`;
+  if (m === 0) return `${h} ${t('map.h')}`;
+  return `${h} ${t('map.h')} ${m} ${t('map.min')}`;
 }
 
 async function fetchRoute(
@@ -222,10 +222,10 @@ export default function TajikistanRouteMap({ origin, destination, t }: Props) {
                 ) : result ? (
                   <>
                     <span className="text-xs font-extrabold mt-0.5" style={{ color: cfg.color }}>
-                      {formatDuration(result.durationSec)}
+                      {formatDuration(result.durationSec, t)}
                     </span>
                     <span className="text-xs text-gray-400">
-                      {(result.distanceM / 1000).toFixed(0)} km
+                      {Math.round(result.distanceM / 1000)} {t('map.km')}
                     </span>
                   </>
                 ) : (

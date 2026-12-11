@@ -1,107 +1,77 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+export type NotificationRole = 'Admin' | 'Owner' | 'Tourist';
+export type NotificationType = 'registration' | 'booking' | 'system' | 'moderation';
+export type NotificationParams = Record<string, string | number>;
+
+/**
+ * A notification stores translation KEYS and parameters, not finished sentences,
+ * so it is always shown in the language the user selects now (not the one active when it was created).
+ */
 export interface INotification {
   id: string;
-  title: string;
-  message: string;
-  time: string;
+  titleKey: string;
+  messageKey: string;
+  params?: NotificationParams;
+  /** Unix time in ms; shown as "5 minutes ago" in the current language. */
+  createdAt: number;
   isRead: boolean;
-  role: 'Admin' | 'Owner' | 'Tourist';
-  type: 'registration' | 'booking' | 'system' | 'moderation';
+  role: NotificationRole;
+  type: NotificationType;
 }
 
 interface NotificationState {
   notifications: INotification[];
   addNotification: (
-    title: string,
-    message: string,
-    role: 'Admin' | 'Owner' | 'Tourist',
-    type: 'registration' | 'booking' | 'system' | 'moderation'
+    titleKey: string,
+    messageKey: string,
+    role: NotificationRole,
+    type: NotificationType,
+    params?: NotificationParams
   ) => void;
   markAsRead: (id: string) => void;
   markAllAsRead: (userRole: string) => void;
   clearAll: (userRole: string) => void;
 }
 
+const MINUTE = 60_000;
+
+/** Demo notifications shown until real ones arrive from the server. */
+function seedNotifications(now: number = Date.now()): INotification[] {
+  const seed = (id: string, ageMinutes: number, role: NotificationRole, type: NotificationType, params?: NotificationParams): INotification => ({
+    id,
+    titleKey: `notifications.seed.${id}.title`,
+    messageKey: `notifications.seed.${id}.message`,
+    params,
+    createdAt: now - ageMinutes * MINUTE,
+    isRead: false,
+    role,
+    type,
+  });
+  return [
+    seed('adm1', 5, 'Admin', 'registration', { name: 'John Doe' }),
+    seed('adm2', 60, 'Admin', 'moderation', { place: 'Hisor Fortress' }),
+    seed('adm3', 120, 'Admin', 'system'),
+    seed('own1', 12, 'Owner', 'booking', { name: 'Muhammadsoleh Nusratzoda', hotel: 'Serena Hotel', room: '102' }),
+    seed('own2', 180, 'Owner', 'booking', { name: 'Pamir Transit Services', restaurant: 'Toqi Restaurant', guests: 4 }),
+    seed('tou1', 8, 'Tourist', 'booking', { hotel: 'Serena Hotel' }),
+    seed('tou2', 240, 'Tourist', 'system', { restaurant: 'Toqi Restaurant' }),
+  ];
+}
+
 export const useNotificationStore = create<NotificationState>()(
   persist(
     (set) => ({
-      notifications: [
-        // Admin Notifications
-        {
-          id: 'adm_1',
-          title: 'New Tourist Registration',
-          message: 'Tourist John Doe has successfully registered on the platform.',
-          time: '5 mins ago',
-          isRead: false,
-          role: 'Admin',
-          type: 'registration'
-        },
-        {
-          id: 'adm_2',
-          title: 'Attraction Pending Review',
-          message: 'Hisor Fortress attraction has been submitted for moderation.',
-          time: '1 hour ago',
-          isRead: false,
-          role: 'Admin',
-          type: 'moderation'
-        },
-        {
-          id: 'adm_3',
-          title: 'Security System Alert',
-          message: 'System audit log entry recorded for client authentication state transition.',
-          time: '2 hours ago',
-          isRead: false,
-          role: 'Admin',
-          type: 'system'
-        },
-        // Owner Notifications (Hotel, Restaurant, Transport owners)
-        {
-          id: 'own_1',
-          title: 'New Hotel Booking',
-          message: 'Muhammadsoleh Nusratzoda placed a booking request for Serena Hotel Room 102.',
-          time: '12 mins ago',
-          isRead: false,
-          role: 'Owner',
-          type: 'booking'
-        },
-        {
-          id: 'own_2',
-          title: 'Restaurant Table Booked',
-          message: 'Pamir Transit Services booked a table at Toqi Restaurant for 4 guests.',
-          time: '3 hours ago',
-          isRead: false,
-          role: 'Owner',
-          type: 'booking'
-        },
-        // Tourist Notifications
-        {
-          id: 'tou_1',
-          title: 'Booking Confirmed',
-          message: 'Your hotel room booking request at Serena Hotel has been approved!',
-          time: '8 mins ago',
-          isRead: false,
-          role: 'Tourist',
-          type: 'booking'
-        },
-        {
-          id: 'tou_2',
-          title: 'Review Moderation Approved',
-          message: 'Your comment on Toqi Restaurant has successfully passed review moderation.',
-          time: '4 hours ago',
-          isRead: false,
-          role: 'Tourist',
-          type: 'system'
-        }
-      ],
+      notifications: seedNotifications(),
 
-      addNotification: (title, message, role, type) => set((state) => {
+      addNotification: (titleKey, messageKey, role, type, params) => set((state) => {
         const newNotif: INotification = {
           id: `${type}_${Date.now()}`,
-          title,
-          message,
-          time: 'Just now',
+          titleKey,
+          messageKey,
+          params,
+          createdAt: Date.now(),
           isRead: false,
           role,
           type
@@ -134,7 +104,14 @@ export const useNotificationStore = create<NotificationState>()(
       })
     }),
     {
-      name: 'tourist-notification-storage'
+      name: 'tourist-notification-storage',
+      // v1: notifications store translation keys instead of English sentences.
+      // Older saved notifications (fixed English text) are replaced by the demo set.
+      version: 1,
+      migrate: (persisted, version) => {
+        if (version < 1) return { notifications: seedNotifications() } as unknown as NotificationState;
+        return persisted as NotificationState;
+      }
     }
   )
 );
