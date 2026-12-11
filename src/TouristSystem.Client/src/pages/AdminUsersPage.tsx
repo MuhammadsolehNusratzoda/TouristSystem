@@ -313,7 +313,8 @@ export default function AdminUsersPage() {
                   {t('admin.form.phone')}
                 </label>
                 <input
-                  type="text"
+                  type="tel"
+                  inputMode="tel"
                   required
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}

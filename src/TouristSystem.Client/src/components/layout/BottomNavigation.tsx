@@ -51,7 +51,7 @@ export default function BottomNavigation() {
           <Link
             key={item.path}
             to={item.path}
-            className="relative flex flex-col items-center justify-center w-16 py-1 text-slate-400 focus:outline-none select-none active:scale-95 transition-transform"
+            className="relative flex flex-col items-center justify-center min-w-[3.5rem] px-1 py-1 text-slate-400 focus:outline-none select-none active:scale-95 transition-transform"
           >
             {isActive && (
               <motion.span
@@ -66,7 +66,7 @@ export default function BottomNavigation() {
               }`} 
             />
             <span 
-              className={`text-[10px] mt-1 font-semibold transition-colors duration-200 ${
+              className={`text-[10px] mt-1 font-semibold text-center leading-tight whitespace-nowrap transition-colors duration-200 ${
                 isActive ? 'text-white' : 'text-slate-500'
               }`}
             >

@@ -132,7 +132,9 @@ export default function RegisterPage() {
                 </div>
                 <input
                   {...register('phoneNumber')}
-                  type="text"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
                   className={`block w-full ps-12 pe-4 py-3 border rounded-2xl bg-slate-950 text-slate-100 placeholder-slate-650 focus:outline-none focus:border-blue-500 transition-colors text-sm ${
                     errors.phoneNumber ? 'border-red-550' : 'border-slate-800'
                   }`}

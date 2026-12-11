@@ -453,7 +453,8 @@ export default function OwnerServicesPage() {
                   <div>
                     <label className="block mb-1.5 ms-2 uppercase tracking-wider">{t('footer.contact', 'Phone')}</label>
                     <input
-                      type="text"
+                      type="tel"
+                      inputMode="tel"
                       value={contactPhone}
                       onChange={(e) => setContactPhone(e.target.value)}
                       className="w-full bg-slate-950 border border-slate-800 rounded-2xl p-3 font-normal text-sm text-slate-100 focus:outline-none focus:border-blue-500"

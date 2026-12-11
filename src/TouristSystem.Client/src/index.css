@@ -103,14 +103,29 @@
   line-height: 1.7;
 }
 
-/* E-mail, phone, URL and number fields are typed left-to-right even in Arabic, aligned to the right */
+/*
+ * E-mail, phone, URL, password and number fields in Arabic.
+ * The field itself stays RTL, so logical padding (ps-12) and the icon on the start side keep
+ * lining up. Only the TEXT is laid out by its own content (unicode-bidi: plaintext):
+ * "you@example.com" and "+992 90 123 4567" read left-to-right, and stay on the right (start) side.
+ * (Setting direction: ltr on the whole input would flip ps-12 to the left and put the text under the icon.)
+ */
 :root[dir="rtl"] input[type="email"],
 :root[dir="rtl"] input[type="tel"],
 :root[dir="rtl"] input[type="url"],
 :root[dir="rtl"] input[type="password"],
-:root[dir="rtl"] input[type="number"] {
-  direction: ltr;
+:root[dir="rtl"] input[type="number"],
+:root[dir="rtl"] input[type="email"]::placeholder,
+:root[dir="rtl"] input[type="tel"]::placeholder,
+:root[dir="rtl"] input[type="url"]::placeholder,
+:root[dir="rtl"] input[type="password"]::placeholder,
+:root[dir="rtl"] input[type="number"]::placeholder {
+  unicode-bidi: plaintext;
   text-align: right;
+}
+/* Chrome's built-in stylesheet forces direction: ltr on tel inputs; take the page direction instead */
+:root[dir="rtl"] input[type="tel"] {
+  direction: rtl;
 }
 
 /* Maps, phone numbers, e-mails and code stay left-to-right inside Arabic text */

@@ -443,7 +443,9 @@ export default function ProviderRegistrationWizardPage() {
               <div>
                 <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.phone')}</label>
                 <input
-                  type="text"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
                   value={form.phone}
                   onChange={e => setForm({ ...form, phone: e.target.value })}
                   placeholder="+992900000000"
@@ -954,7 +956,8 @@ export default function ProviderRegistrationWizardPage() {
                 <div>
                   <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{t('providerReg.emergencyPhone')}</label>
                   <input
-                    type="text"
+                    type="tel"
+                    inputMode="tel"
                     value={form.emergencyContactPhone}
                     onChange={e => setForm({ ...form, emergencyContactPhone: e.target.value })}
                     placeholder="+992900000000"

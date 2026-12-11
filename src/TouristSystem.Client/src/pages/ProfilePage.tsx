@@ -255,7 +255,9 @@ export default function ProfilePage() {
                 <Phone className="h-5 w-5 text-slate-500" />
               </div>
               <input
-                type="text"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 className="block w-full ps-12 pe-4 py-3 border border-slate-800 bg-slate-950 text-slate-100 rounded-2xl text-sm focus:outline-none focus:border-blue-500 transition-colors"
