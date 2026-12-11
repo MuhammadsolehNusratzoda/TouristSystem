@@ -299,6 +299,7 @@ public class AiAssistantService : IAiAssistantService
         {
             "ru" => "You MUST respond in Russian (Русский). Do not use any other language.",
             "tj" => "You MUST respond in Tajik (Тоҷикӣ). Do not use any other language.",
+            "ar" => "You MUST respond in Arabic (العربية). Do not use any other language.",
             _    => "You MUST respond in English."
         };
 
@@ -330,7 +331,7 @@ public class AiAssistantService : IAiAssistantService
                 sb.AppendLine("📍 TOURIST ATTRACTIONS & PLACES:");
                 foreach (var p in ctx.Places)
                 {
-                    sb.AppendLine($"  • {p.Name} (City: {p.City}) — Entry fee: ${p.EntryFee} | Rating: {p.Rating:F1}⭐ ({p.Reviews} reviews)");
+                    sb.AppendLine($"  • {p.Name} (City: {p.City}) — Entry fee: {p.EntryFee} TJS | Rating: {p.Rating:F1}⭐ ({p.Reviews} reviews)");
                     if (!string.IsNullOrEmpty(p.Description))
                         sb.AppendLine($"    {p.Description.Trim().Replace('\n', ' ').Substring(0, Math.Min(120, p.Description.Length))}...");
                 }
@@ -346,7 +347,7 @@ public class AiAssistantService : IAiAssistantService
                     if (h.HasWifi)    amenities.Add("WiFi");
                     if (h.HasParking) amenities.Add("Parking");
                     if (h.HasPool)    amenities.Add("Pool");
-                    sb.AppendLine($"  • {h.Name} ({h.Stars}★, {h.City}) — ${h.PricePerNight}/night | {h.AvailableRooms} rooms available | Rating: {h.Rating:F1}⭐");
+                    sb.AppendLine($"  • {h.Name} ({h.Stars}★, {h.City}) — {h.PricePerNight} TJS/night | {h.AvailableRooms} rooms available | Rating: {h.Rating:F1}⭐");
                     if (amenities.Any()) sb.AppendLine($"    Amenities: {string.Join(", ", amenities)}");
                 }
             }
@@ -371,7 +372,7 @@ public class AiAssistantService : IAiAssistantService
                 sb.AppendLine("🧭 TOUR GUIDES:");
                 foreach (var g in ctx.Guides)
                 {
-                    sb.AppendLine($"  • {g.Name} (Based in: {g.City}) — Languages: {g.Languages} | {g.Experience} years exp. | ${g.PricePerDay}/day | Rating: {g.Rating:F1}⭐");
+                    sb.AppendLine($"  • {g.Name} (Based in: {g.City}) — Languages: {g.Languages} | {g.Experience} years exp. | {g.PricePerDay} TJS/day | Rating: {g.Rating:F1}⭐");
                 }
             }
 
@@ -476,6 +477,7 @@ public class AiAssistantService : IAiAssistantService
         {
             "ru" => "Вот что я нашёл в нашей базе данных",
             "tj" => "Инак чизе ки дар пойгоҳи додаҳои мо ёфтам",
+            "ar" => "إليك ما وجدته في قاعدة بياناتنا",
             _    => "Here's what I found in our database"
         };
 
@@ -483,8 +485,9 @@ public class AiAssistantService : IAiAssistantService
         {
             return language switch
             {
-                "ru" => "🔍 По вашему запросу ничего не найдено в базе данных. Попробуйте поискать по названию города (Душанбе, Худжанд, Панjakент) или категории (отели, рестораны, достопримечательности).",
-                "tj" => "🔍 Дар пойгоҳи додаҳо чизе ёфт нашуд. Лутфан номи шаҳр (Душанбе, Хуҷанд, Панjakент) ё категорияро (меҳмонхона, ресторан, ҷойҳои ҷолиб) ворид кунед.",
+                "ru" => "🔍 По вашему запросу ничего не найдено в базе данных. Попробуйте поискать по названию города (Душанбе, Худжанд, Пенджикент) или категории (отели, рестораны, достопримечательности).",
+                "tj" => "🔍 Дар пойгоҳи додаҳо чизе ёфт нашуд. Лутфан номи шаҳр (Душанбе, Хуҷанд, Панҷакент) ё категорияро (меҳмонхона, тарабхона, ҷойҳои ҷолиб) ворид кунед.",
+                "ar" => "🔍 لم نجد نتائج لطلبك في قاعدة البيانات. جرّب البحث باسم مدينة (دوشنبه، خجند، بنجيكنت) أو بفئة (فنادق، مطاعم، معالم).",
                 _    => "🔍 No matches found in our database for your query. Try searching by city name (Dushanbe, Khujand, Panjakent) or category (hotels, restaurants, attractions)."
             };
         }
@@ -494,25 +497,28 @@ public class AiAssistantService : IAiAssistantService
         if (ctx.Places.Any())
         {
             sb.AppendLine(language == "ru" ? "📍 **Достопримечательности:**" :
-                         language == "tj" ? "📍 **Ҷойҳои ҷолиб:**" : "📍 **Tourist Attractions:**");
+                         language == "tj" ? "📍 **Ҷойҳои ҷолиб:**" :
+                         language == "ar" ? "📍 **المعالم السياحية:**" : "📍 **Tourist Attractions:**");
             foreach (var p in ctx.Places)
-                sb.AppendLine($"• **{p.Name}** ({p.City}) — {p.Rating:F1}⭐ | Вход: ${p.EntryFee}");
+                sb.AppendLine($"• **{p.Name}** ({p.City}) — {p.Rating:F1}⭐ | {EntryLabel(language)}: {p.EntryFee} TJS");
             sb.AppendLine();
         }
 
         if (ctx.Hotels.Any())
         {
             sb.AppendLine(language == "ru" ? "🏨 **Отели:**" :
-                         language == "tj" ? "🏨 **Меҳмонхонаҳо:**" : "🏨 **Hotels:**");
+                         language == "tj" ? "🏨 **Меҳмонхонаҳо:**" :
+                         language == "ar" ? "🏨 **الفنادق:**" : "🏨 **Hotels:**");
             foreach (var h in ctx.Hotels)
-                sb.AppendLine($"• **{h.Name}** ({h.Stars}★, {h.City}) — ${h.PricePerNight}/night | {h.Rating:F1}⭐");
+                sb.AppendLine($"• **{h.Name}** ({h.Stars}★, {h.City}) — {h.PricePerNight} TJS/{NightLabel(language)} | {h.Rating:F1}⭐");
             sb.AppendLine();
         }
 
         if (ctx.Restaurants.Any())
         {
             sb.AppendLine(language == "ru" ? "🍽️ **Рестораны:**" :
-                         language == "tj" ? "🍽️ **Ресторанҳо:**" : "🍽️ **Restaurants:**");
+                         language == "tj" ? "🍽️ **Тарабхонаҳо:**" :
+                         language == "ar" ? "🍽️ **المطاعم:**" : "🍽️ **Restaurants:**");
             foreach (var r in ctx.Restaurants)
                 sb.AppendLine($"• **{r.Name}** ({r.City}) — {r.Cuisine} | {r.Rating:F1}⭐");
             sb.AppendLine();
@@ -521,9 +527,10 @@ public class AiAssistantService : IAiAssistantService
         if (ctx.Guides.Any())
         {
             sb.AppendLine(language == "ru" ? "🧭 **Гиды:**" :
-                         language == "tj" ? "🧭 **Роҳбаладон:**" : "🧭 **Tour Guides:**");
+                         language == "tj" ? "🧭 **Роҳбаладон:**" :
+                         language == "ar" ? "🧭 **المرشدون السياحيون:**" : "🧭 **Tour Guides:**");
             foreach (var g in ctx.Guides)
-                sb.AppendLine($"• **{g.Name}** ({g.City}) — {g.Languages} | {g.Experience} yrs | ${g.PricePerDay}/day");
+                sb.AppendLine($"• **{g.Name}** ({g.City}) — {g.Languages} | {g.Experience} {YearsLabel(language)} | {g.PricePerDay} TJS/{DayLabel(language)}");
         }
 
         return sb.ToString().Trim();
@@ -532,6 +539,12 @@ public class AiAssistantService : IAiAssistantService
     // ─────────────────────────────────────────────────────────────────────────
     // Helpers
     // ─────────────────────────────────────────────────────────────────────────
+    // Prices are stored in TJS (somoni) since migration 20261209120000_ConvertPricesToTjs
+    private static string EntryLabel(string language) => language switch { "ru" => "Вход", "tj" => "Нархи вуруд", "ar" => "رسوم الدخول", _ => "Entry" };
+    private static string NightLabel(string language) => language switch { "ru" => "ночь", "tj" => "шаб", "ar" => "ليلة", _ => "night" };
+    private static string DayLabel(string language) => language switch { "ru" => "день", "tj" => "рӯз", "ar" => "يوم", _ => "day" };
+    private static string YearsLabel(string language) => language switch { "ru" => "лет опыта", "tj" => "сол таҷриба", "ar" => "سنوات خبرة", _ => "yrs" };
+
     private static bool ContainsAny(string text, params string[] keywords) =>
         keywords.Any(k => text.Contains(k, StringComparison.OrdinalIgnoreCase));
 
